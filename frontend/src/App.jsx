@@ -9,13 +9,15 @@ import './App.css';
 // Security & Redirects
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardRedirect from './components/DashboardRedirect';
-import SessionManager from './components/SessionManager'; // <-- ADDED: Session Timer
+import SessionManager from './components/SessionManager';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminCourses from './pages/admin/AdminCourses';
 import AdminPayments from './pages/admin/AdminPayments';
+import AdminSettings from './pages/admin/AdminSettings'; // <-- NEW
+import AdminRBAC from './pages/admin/AdminRBAC'; // <-- NEW
 
 // Instructor Pages
 import InstructorDashboard from './pages/instructor/InstructorDashboard';
@@ -30,7 +32,7 @@ import CourseDetailStudent from './pages/student/CourseDetailStudent';
 import StudentPayments from './pages/student/Payments';
 import StudentCertificates from './pages/student/Certificates'; 
 
-// Shared Pages (FIXED CASE: 'Shared' instead of 'shared')
+// Shared Pages
 import Attendance from './pages/Shared/Attendance';
 import Assignments from './pages/Shared/Assignments';
 import Results from './pages/Shared/Results';
@@ -54,7 +56,7 @@ function Unauthorized() {
 function App() {
   return (
     <Router>
-      <SessionManager /> {/* <-- ADDED: Session Timer Component */}
+      <SessionManager />
       
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
@@ -73,6 +75,9 @@ function App() {
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/courses" element={<AdminCourses />} />
           <Route path="/admin/payments" element={<AdminPayments />} />
+          <Route path="/admin/settings" element={<AdminSettings />} /> {/* <-- NEW ROUTE */}
+          <Route path="/admin/rbac" element={<AdminRBAC />} /> {/* <-- NEW ROUTE */}
+          
           {/* Shared routes accessed by admin */}
           <Route path="/admin/attendance" element={<Attendance />} />
           <Route path="/admin/assignments" element={<Assignments />} />
@@ -84,7 +89,7 @@ function App() {
         </Route>
 
         {/* ================= INSTRUCTOR PORTAL ================= */}
-        <Route element={<ProtectedRoute allowedRoles={['instructor']} />}>
+        <Route element={<ProtectedRoute allowedRoles={['admin', 'instructor']} />}>
           <Route path="/instructor/dashboard" element={<InstructorDashboard />} />
           <Route path="/instructor/courses" element={<MyCoursesInstructor />} />
           <Route path="/instructor/courses/create" element={<CreateCourse />} />
@@ -100,7 +105,7 @@ function App() {
         </Route>
 
         {/* ================= STUDENT PORTAL ================= */}
-        <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+        <Route element={<ProtectedRoute allowedRoles={['admin', 'instructor', 'student']} />}>
           <Route path="/student/dashboard" element={<StudentDashboard />} />
           <Route path="/student/courses" element={<MyCoursesStudent />} />
           <Route path="/student/courses/:id" element={<CourseDetailStudent />} />

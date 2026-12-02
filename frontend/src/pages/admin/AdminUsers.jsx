@@ -47,20 +47,21 @@ const AdminUsers = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row">
       <Sidebar role="admin" user={user} />
 
-      <div className="flex-1 p-6 overflow-y-auto h-screen">
+      {/* CHANGED: Added w-full min-w-0 for mobile support */}
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen">
         
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        {/* Header - CHANGED: Stacks on mobile */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate('/admin/dashboard')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm">
+            <button onClick={() => navigate('/admin/dashboard')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
               <ArrowLeft className="w-5 h-5 text-slate-700" />
             </button>
-            <h1 className="text-2xl font-bold text-slate-800">User Management</h1>
+            <h1 className="text-xl lg:text-2xl font-bold text-slate-800 truncate">User Management</h1>
           </div>
-          <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+          <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 w-full sm:w-auto shrink-0">
             <Plus className="w-4 h-4" /> Add New User
           </button>
         </div>
@@ -68,9 +69,9 @@ const AdminUsers = () => {
         {/* Table Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
           
-          {/* Table Toolbar */}
-          <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-            <div className="relative w-72">
+          {/* Table Toolbar - CHANGED: Stacks on mobile */}
+          <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50/50 gap-4">
+            <div className="relative w-full sm:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input 
                 type="text" 
@@ -80,14 +81,14 @@ const AdminUsers = () => {
                 className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-cyan-400 text-sm bg-white" 
               />
             </div>
-            <button className="flex items-center gap-2 text-sm text-slate-600 border border-slate-200 px-3 py-2 rounded-lg hover:bg-white bg-slate-50">
+            <button className="flex items-center justify-center gap-2 text-sm text-slate-600 border border-slate-200 px-3 py-2 rounded-lg hover:bg-white bg-slate-50 w-full sm:w-auto shrink-0">
               <Filter className="w-4 h-4" /> Filter by Role
             </button>
           </div>
 
-          {/* Table */}
+          {/* Table - CHANGED: Added min-w to force horizontal scroll on small screens */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-sm min-w-[700px]">
               <thead className="bg-slate-50 text-slate-500 font-medium">
                 <tr>
                   <th className="px-6 py-4">Name</th>
@@ -116,12 +117,12 @@ const AdminUsers = () => {
                     <tr key={u._id || u.id} className="hover:bg-slate-50/50 transition">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-xs">
+                          <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-xs shrink-0">
                             {u.name ? u.name.charAt(0).toUpperCase() : 'U'}
                           </div>
-                          <div>
-                            <p className="font-semibold text-slate-800">{u.name || 'Unknown User'}</p>
-                            <p className="text-xs text-slate-500">{u.email}</p>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800 truncate">{u.name || 'Unknown User'}</p>
+                            <p className="text-xs text-slate-500 truncate">{u.email}</p>
                           </div>
                         </div>
                       </td>

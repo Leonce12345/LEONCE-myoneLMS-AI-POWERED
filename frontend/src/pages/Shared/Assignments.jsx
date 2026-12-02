@@ -108,36 +108,34 @@ const Assignments = () => {
     }
   };
 
-  // THE FIX: Standard onClick handlers
   const handleViewClick = (assignment) => {
-    console.log("View Details button clicked for:", assignment.title);
     setViewAssignment(assignment);
   };
 
   const handleGradeClick = (assignment) => {
-    console.log("Review / Grade button clicked for:", assignment.title);
     setGradeData({ score: assignment.score || '', grade: assignment.grade || '' });
     setSelectedAssignment(assignment);
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center flex relative">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center flex flex-col lg:flex-row relative">
       <Sidebar role={user.role} user={user} />
       
-      <div className="flex-1 p-6 overflow-y-auto h-screen">
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen">
         
-        <div className="flex items-center justify-between mb-6">
+        {/* CHANGED: Header stacks on mobile */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm">
+            <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
               <ArrowLeft className="w-5 h-5 text-slate-700" />
             </button>
-            <h1 className="text-2xl font-bold text-slate-800">Assignments & Exams</h1>
+            <h1 className="text-xl lg:text-2xl font-bold text-slate-800 truncate">Assignments & Exams</h1>
           </div>
           {user.role === 'instructor' && (
             <button 
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="bg-cyan-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:bg-cyan-600 transition flex items-center gap-2"
+              className="w-full sm:w-auto bg-cyan-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:bg-cyan-600 transition flex items-center justify-center gap-2 shrink-0"
             >
               <Upload className="w-4 h-4" /> Create Assignment
             </button>
@@ -153,27 +151,29 @@ const Assignments = () => {
         ) : (
           <div className="grid gap-4">
             {assignments.map((assignment, i) => (
-              <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
-                <div className="flex items-center gap-4">
-                  <div className={`p-3 rounded-xl ${
+              // CHANGED: Card stacks vertically on mobile
+              <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:shadow-md transition">
+                <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto">
+                  <div className={`p-3 rounded-xl shrink-0 ${
                     assignment.status === 'Pending' ? 'bg-yellow-50 text-yellow-600' : 
                     assignment.status === 'Graded' ? 'bg-green-50 text-green-600' : 
                     'bg-slate-100 text-slate-400'
                   }`}>
                     <FileText className="w-6 h-6" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-slate-800 text-lg">{assignment.title}</h3>
-                    <p className="text-sm text-slate-500">{assignment.course} • Due {assignment.due}</p>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-slate-800 text-lg truncate">{assignment.title}</h3>
+                    <p className="text-sm text-slate-500 truncate">{assignment.course} • Due {assignment.due}</p>
                     {user.role === 'instructor' && (
-                      <p className="text-xs font-medium text-cyan-600 mt-1">Student: {assignment.studentName}</p>
+                      <p className="text-xs font-medium text-cyan-600 mt-1 truncate">Student: {assignment.studentName}</p>
                     )}
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-4">
+                {/* CHANGED: Action area stacks/wraps on mobile */}
+                <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto justify-between sm:justify-end shrink-0">
                   {assignment.status === 'Graded' ? (
-                     <div className="text-right">
+                     <div className="text-left sm:text-right">
                        <p className="text-xs text-slate-500">Score</p>
                        <p className="font-bold text-green-600 text-lg">{assignment.grade} ({assignment.score}%)</p>
                      </div>
@@ -213,12 +213,12 @@ const Assignments = () => {
 
       {/* CREATE ASSIGNMENT MODAL */}
       {isCreateModalOpen && createPortal(
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999]">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999] p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
             <button type="button" onClick={() => setIsCreateModalOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-xl font-bold text-slate-800 mb-4">Create New Assignment</h2>
+            <h2 className="text-xl font-bold text-slate-800 mb-4 pr-6">Create New Assignment</h2>
             <form onSubmit={handleCreateAssignment} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Select Course</label>
@@ -246,13 +246,13 @@ const Assignments = () => {
 
       {/* GRADE ASSIGNMENT MODAL */}
       {selectedAssignment && createPortal(
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999]">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999] p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
             <button type="button" onClick={() => setSelectedAssignment(null)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-xl font-bold text-slate-800 mb-1">Grade Assignment</h2>
-            <p className="text-sm text-slate-500 mb-4">{selectedAssignment.title} - <span className="font-medium text-cyan-600">{selectedAssignment.studentName}</span></p>
+            <h2 className="text-xl font-bold text-slate-800 mb-1 pr-6">Grade Assignment</h2>
+            <p className="text-sm text-slate-500 mb-4 break-words">{selectedAssignment.title} - <span className="font-medium text-cyan-600">{selectedAssignment.studentName}</span></p>
             
             <form onSubmit={handleGradeSubmit} className="space-y-4">
               <div>
@@ -274,14 +274,14 @@ const Assignments = () => {
 
       {/* STUDENT VIEW DETAILS MODAL */}
       {viewAssignment && createPortal(
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999]">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999] p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
             <button type="button" onClick={() => setViewAssignment(null)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-xl font-bold text-slate-800 mb-4">Assignment Details</h2>
+            <h2 className="text-xl font-bold text-slate-800 mb-4 pr-6">Assignment Details</h2>
             
-            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100 break-words">
               <div>
                 <p className="text-xs text-slate-500">Title</p>
                 <p className="font-semibold text-slate-800">{viewAssignment.title}</p>

@@ -19,7 +19,9 @@ const aiRoutes = require('./routes/aiRoutes');
 const academicRoutes = require('./routes/academicRoutes'); 
 const messageRoutes = require('./routes/messageRoutes'); 
 const searchRoutes = require('./routes/searchRoutes');
-const adminRoutes = require('./routes/adminRoutes'); // <-- NEW ADDITION
+const adminRoutes = require('./routes/adminRoutes'); 
+const labRoutes = require('./routes/labRoutes'); 
+const settingRoutes = require('./routes/settingRoutes'); // <-- NEW IMPORT
 
 const app = express();
 app.set('trust proxy', 1);
@@ -152,7 +154,9 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/academic', academicRoutes); 
 app.use('/api/messages', messageRoutes); 
 app.use('/api/search', searchRoutes); 
-app.use('/api/admin', adminRoutes); // <-- NEW ADDITION
+app.use('/api/admin', adminRoutes); 
+app.use('/api/labs', labRoutes); 
+app.use('/api/settings', settingRoutes); // <-- NEW MOUNT
 
 app.get('/api/users', requireDoubleLayerAuth, async(req, res) => {
     try {

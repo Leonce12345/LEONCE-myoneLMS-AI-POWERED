@@ -8,7 +8,7 @@ const SessionManager = () => {
   
   // 1 minute = 60,000 milliseconds. 
   // Change this to (15 * 60 * 1000) for 15 minutes in production.
-  const IDLE_TIMEOUT = 60 * 1000; 
+  const IDLE_TIMEOUT = 30 * 60 * 1000; 
 
   const logout = () => {
     // 1. Clear all auth data from localStorage
@@ -18,7 +18,7 @@ const SessionManager = () => {
     localStorage.removeItem('user_data');
     
     // 2. Alert the user (you can replace this with a custom toast/modal later)
-    alert("Session Expired: You have been logged out due to 1 minute of inactivity.");
+    alert("Session Expired: You have been logged out due to 30 minutes of inactivity.");
     
     // 3. Redirect to login
     navigate('/login');

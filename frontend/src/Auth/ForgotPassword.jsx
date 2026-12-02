@@ -70,28 +70,61 @@ const ForgotPassword = () => {
     finally { setIsLoading(false); }
   };
 
-  const cardStyle = { maxWidth: '420px', width: '100%', background: 'white', borderRadius: '16px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', padding: '32px', margin: '20px' };
-  const inputStyle = { width: '100%', padding: '12px', border: '1px solid #ddd', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' };
-  const btnStyle = { width: '100%', padding: '12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer' };
-
   if (resetReady) {
     const isResetMode = location.pathname.includes('reset') || location.state?.purpose === 'password-reset' || sessionStorage.getItem('app_password_reset_token');
     if (isResetMode) {
       return (
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6' }}>
-          <div style={cardStyle}>
-            <h2 style={{ textAlign: 'center', fontSize: '24px', fontWeight: 'bold' }}>Reset Password</h2>
-            <p style={{ textAlign: 'center', color: '#2563eb', fontSize: '14px' }}>{email}</p>
-            <form onSubmit={handleResetPassword} style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ position: 'relative' }}>
-                <input style={inputStyle} type={showPassword? 'text' : 'password'} placeholder="New Password" value={password} onChange={e => setPassword(e.target.value)} required />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '10px', top: '10px', background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer' }}>{showPassword? 'Hide' : 'Show'}</button>
+        <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex items-center justify-center p-4 relative transition-colors duration-300">
+          <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
+          
+          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg rounded-3xl p-8 sm:p-10 w-full max-w-md shadow-2xl border border-white/50 dark:border-slate-700 text-center relative z-10 transition-colors duration-300">
+            <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white mb-2 tracking-tight">Reset Password</h2>
+            <p className="text-sm text-cyan-600 dark:text-cyan-400 mb-8 font-medium">{email}</p>
+            
+            <form onSubmit={handleResetPassword} className="flex flex-col gap-5">
+              <div className="relative">
+                <input 
+                  type={showPassword? 'text' : 'password'} 
+                  placeholder="New Password" 
+                  value={password} 
+                  onChange={e => setPassword(e.target.value)} 
+                  required 
+                  className="w-full h-12 pl-4 pr-16 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-500 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white transition-colors text-sm"
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-cyan-600 dark:text-cyan-400 font-bold hover:underline"
+                >
+                  {showPassword? 'Hide' : 'Show'}
+                </button>
               </div>
-              <div style={{ position: 'relative' }}>
-                <input style={inputStyle} type={showConfirmPassword? 'text' : 'password'} placeholder="Confirm Password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
-                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{ position: 'absolute', right: '10px', top: '10px', background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer' }}>{showConfirmPassword? 'Hide' : 'Show'}</button>
+              
+              <div className="relative">
+                <input 
+                  type={showConfirmPassword? 'text' : 'password'} 
+                  placeholder="Confirm Password" 
+                  value={confirmPassword} 
+                  onChange={e => setConfirmPassword(e.target.value)} 
+                  required 
+                  className="w-full h-12 pl-4 pr-16 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-500 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white transition-colors text-sm"
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-cyan-600 dark:text-cyan-400 font-bold hover:underline"
+                >
+                  {showConfirmPassword? 'Hide' : 'Show'}
+                </button>
               </div>
-              <button style={btnStyle} type="submit" disabled={isLoading}>{isLoading? 'Resetting...' : 'Reset Password'}</button>
+
+              <button 
+                type="submit" 
+                disabled={isLoading} 
+                className={`w-full h-12 rounded-xl text-white font-bold text-lg shadow-md mt-2 transition-all flex justify-center items-center ${isLoading ? 'bg-cyan-300 dark:bg-cyan-800 cursor-not-allowed' : 'bg-gradient-to-r from-cyan-400 to-blue-500 hover:shadow-lg hover:scale-[1.02]'}`}
+              >
+                {isLoading? 'Resetting...' : 'Reset Password'}
+              </button>
             </form>
           </div>
         </div>
@@ -100,15 +133,34 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6' }}>
-      <div style={cardStyle}>
-        <h2 style={{ textAlign: 'center', fontSize: '28px', fontWeight: 'bold' }}>Forgot Password</h2>
-        <p style={{ textAlign: 'center', color: '#666', marginTop: '8px' }}>Enter your email and we'll send you a verification code.</p>
-        <form onSubmit={handleRequestReset} style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <input style={inputStyle} type="email" placeholder="leoncemucho@gmail.com" value={email} onChange={e => setEmail(e.target.value)} required />
-          <button style={btnStyle} type="submit" disabled={isLoading}>{isLoading? 'Sending...' : 'Send Code'}</button>
-          <div style={{ textAlign: 'center', fontSize: '14px' }}>
-            <span>Remember your password? </span><Link to="/login" style={{ color: '#2563eb', fontWeight: '600' }}>Back to Login</Link>
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex items-center justify-center p-4 relative transition-colors duration-300">
+      <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
+      
+      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg rounded-3xl p-8 sm:p-10 w-full max-w-md shadow-2xl border border-white/50 dark:border-slate-700 text-center relative z-10 transition-colors duration-300">
+        <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white mb-2 tracking-tight">Forgot Password</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 font-medium">Enter your email and we'll send you a verification code.</p>
+        
+        <form onSubmit={handleRequestReset} className="flex flex-col gap-5">
+          <input 
+            type="email" 
+            placeholder="you@example.com" 
+            value={email} 
+            onChange={e => setEmail(e.target.value)} 
+            required 
+            className="w-full h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-500 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white transition-colors text-sm"
+          />
+          
+          <button 
+            type="submit" 
+            disabled={isLoading} 
+            className={`w-full h-12 rounded-xl text-white font-bold text-lg shadow-md mt-2 transition-all flex justify-center items-center ${isLoading ? 'bg-cyan-300 dark:bg-cyan-800 cursor-not-allowed' : 'bg-gradient-to-r from-cyan-400 to-blue-500 hover:shadow-lg hover:scale-[1.02]'}`}
+          >
+            {isLoading? 'Sending...' : 'Send Code'}
+          </button>
+          
+          <div className="text-center text-sm text-slate-600 dark:text-slate-400 font-medium mt-2">
+            <span>Remember your password? </span>
+            <Link to="/login" className="text-cyan-600 dark:text-cyan-400 font-bold hover:underline">Back to Login</Link>
           </div>
         </form>
       </div>

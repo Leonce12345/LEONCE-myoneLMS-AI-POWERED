@@ -7,7 +7,8 @@ const {
   getAllCourses, 
   enrollInCourse, 
   getCourseById,
-  getInstructorCourseDetail 
+  getInstructorCourseDetail,
+  updateCourse // <-- IMPORTED
 } = require('../controllers/courseController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
@@ -18,10 +19,9 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.post('/', protect, authorize('instructor', 'admin'), upload.fields([{ name: 'video', maxCount: 1 }, { name: 'document', maxCount: 1 }]), createCourse);
+router.put('/:courseId', protect, authorize('instructor', 'admin'), upload.fields([{ name: 'video', maxCount: 1 }, { name: 'document', maxCount: 1 }]), updateCourse); // <-- NEW ROUTE
 
-// NEW ROUTE: Must be above /instructor/:instructorId to avoid route conflicts
 router.get('/instructor/course/:courseId', protect, authorize('instructor', 'admin'), getInstructorCourseDetail);
-
 router.get('/instructor/:instructorId', protect, authorize('instructor', 'admin'), getInstructorCourses);
 router.get('/', protect, getAllCourses);
 router.get('/:courseId', protect, getCourseById);

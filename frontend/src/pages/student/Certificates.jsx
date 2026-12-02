@@ -16,7 +16,6 @@ const StudentCertificates = () => {
   const [payingCourseId, setPayingCourseId] = useState(null);
   const [pollingCourseId, setPollingCourseId] = useState(null);
 
-  // State for the Certificate Modal
   const [certificateData, setCertificateData] = useState(null);
 
   const fetchCoursesAndStatus = useCallback(async (showLoader = false) => {
@@ -75,7 +74,7 @@ const StudentCertificates = () => {
       setPayingCourseId(null);
 
       let attempts = 0;
-      const maxAttempts = 30; // 30 * 4s = 120 seconds
+      const maxAttempts = 30;
 
       const interval = setInterval(async () => {
         attempts++;
@@ -105,18 +104,18 @@ const StudentCertificates = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row">
       <Sidebar role="student" user={user} />
-      <div className="flex-1 p-6 overflow-y-auto h-screen">
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen">
         
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate('/student/dashboard')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm">
+            <button onClick={() => navigate('/student/dashboard')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
               <ArrowLeft className="w-5 h-5 text-slate-700" />
             </button>
-            <h1 className="text-2xl font-bold text-slate-800">My Certificates</h1>
+            <h1 className="text-xl lg:text-2xl font-bold text-slate-800 truncate">My Certificates</h1>
           </div>
-          <button onClick={() => fetchCoursesAndStatus(true)} className="bg-white text-slate-700 border border-slate-200 px-4 py-2 rounded-xl font-medium text-sm shadow-sm hover:bg-slate-50 transition flex items-center gap-2">
+          <button onClick={() => fetchCoursesAndStatus(true)} className="w-full sm:w-auto bg-white text-slate-700 border border-slate-200 px-4 py-2 rounded-xl font-medium text-sm shadow-sm hover:bg-slate-50 transition flex items-center justify-center gap-2 shrink-0">
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
@@ -138,7 +137,7 @@ const StudentCertificates = () => {
                 </div>
                 <h3 className="font-bold text-slate-800 text-lg mb-1">{course.title}</h3>
                 
-                <div className="flex gap-2 mb-4">
+                <div className="flex flex-wrap justify-center gap-2 mb-4">
                   <span className={`text-xs px-2 py-1 rounded font-medium flex items-center gap-1 ${course.isPaid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                     {course.isPaid ? <CheckCircle2 className="w-3 h-3"/> : <Lock className="w-3 h-3"/>} {course.isPaid ? 'Paid' : 'Unpaid'}
                   </span>
@@ -150,7 +149,7 @@ const StudentCertificates = () => {
 
                 {course.isPaid && course.isPassed ? (
                   <button 
-                    onClick={() => setCertificateData(course)} // Opens the modal
+                    onClick={() => setCertificateData(course)}
                     className="w-full bg-cyan-500 text-white font-medium py-3 rounded-xl hover:bg-cyan-600 transition flex items-center justify-center gap-2 mt-auto"
                   >
                     <Download className="w-5 h-5" /> Download Certificate
@@ -168,7 +167,7 @@ const StudentCertificates = () => {
                         <p className="text-xs text-red-500 font-medium flex items-center justify-center gap-1">
                           <Lock className="w-3 h-3" /> Payment Required
                         </p>
-                        <div className="flex gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
                           <input 
                             type="text" 
                             placeholder="Enter Phone 254..." 
@@ -180,7 +179,7 @@ const StudentCertificates = () => {
                           <button 
                             onClick={() => handlePayNow(course._id)}
                             disabled={payingCourseId === course._id || pollingCourseId === course._id}
-                            className="bg-blue-500 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-blue-600 transition whitespace-nowrap flex items-center justify-center min-w-[100px] disabled:opacity-75"
+                            className="w-full sm:w-auto bg-blue-500 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-blue-600 transition whitespace-nowrap flex items-center justify-center min-w-[100px] disabled:opacity-75"
                           >
                             {payingCourseId === course._id ? (
                               <Loader2 className="w-4 h-4 animate-spin"/>
@@ -201,64 +200,60 @@ const StudentCertificates = () => {
         )}
       </div>
 
-      {/* CERTIFICATE VIEW / PRINT MODAL */}
+      {/* CERTIFICATE VIEW / PRINT MODAL - CHANGED: Responsive padding and text sizes for mobile */}
       {certificateData && createPortal(
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-[99999] p-4 overflow-y-auto print:bg-white print:p-0 print:block">
-          <div className="bg-white rounded-2xl p-8 max-w-4xl w-full shadow-2xl relative my-8 print:shadow-none print:max-w-none print:w-full print:rounded-none print:my-0">
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-[99999] p-2 sm:p-4 overflow-y-auto print:bg-white print:p-0 print:block">
+          <div className="bg-white rounded-2xl p-2 sm:p-8 max-w-4xl w-full shadow-2xl relative my-4 sm:my-8 print:shadow-none print:max-w-none print:w-full print:rounded-none print:my-0">
             
-            {/* Close Button (Hidden on Print) */}
             <button 
               onClick={() => setCertificateData(null)} 
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 print:hidden"
+              className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-white/80 p-2 rounded-full text-slate-400 hover:text-slate-700 z-10 print:hidden"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
-            {/* Certificate Design */}
-            <div className="border-[12px] border-double border-cyan-600 p-10 text-center relative bg-slate-50">
-              {/* Decorative corners */}
-              <div className="absolute top-2 left-2 w-8 h-8 border-t-4 border-l-4 border-yellow-500"></div>
-              <div className="absolute top-2 right-2 w-8 h-8 border-t-4 border-r-4 border-yellow-500"></div>
-              <div className="absolute bottom-2 left-2 w-8 h-8 border-b-4 border-l-4 border-yellow-500"></div>
-              <div className="absolute bottom-2 right-2 w-8 h-8 border-b-4 border-r-4 border-yellow-500"></div>
+            <div className="border-4 sm:border-[12px] border-double border-cyan-600 p-4 sm:p-10 text-center relative bg-slate-50">
+              <div className="absolute top-1 left-1 sm:top-2 sm:left-2 w-6 h-6 sm:w-8 sm:h-8 border-t-4 border-l-4 border-yellow-500"></div>
+              <div className="absolute top-1 right-1 sm:top-2 sm:right-2 w-6 h-6 sm:w-8 sm:h-8 border-t-4 border-r-4 border-yellow-500"></div>
+              <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 w-6 h-6 sm:w-8 sm:h-8 border-b-4 border-l-4 border-yellow-500"></div>
+              <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 w-6 h-6 sm:w-8 sm:h-8 border-b-4 border-r-4 border-yellow-500"></div>
 
-              <Award className="w-20 h-20 text-yellow-500 mx-auto mb-4" />
+              <Award className="w-12 h-12 sm:w-20 sm:h-20 text-yellow-500 mx-auto mb-2 sm:mb-4" />
               
-              <h1 className="text-4xl font-serif text-slate-800 font-bold mb-2 uppercase tracking-widest">Certificate of Completion</h1>
-              <p className="text-slate-500 mb-8 italic text-lg">This is to certify that</p>
+              <h1 className="text-xl sm:text-4xl font-serif text-slate-800 font-bold mb-1 sm:mb-2 uppercase tracking-widest leading-tight">Certificate of Completion</h1>
+              <p className="text-slate-500 mb-4 sm:mb-8 italic text-sm sm:text-lg">This is to certify that</p>
               
-              <h2 className="text-3xl font-bold text-cyan-600 mb-8 border-b-2 border-slate-300 inline-block pb-2 px-8">
+              <h2 className="text-xl sm:text-3xl font-bold text-cyan-600 mb-4 sm:mb-8 border-b-2 border-slate-300 inline-block pb-1 sm:pb-2 px-4 sm:px-8 break-words">
                 {user.name}
               </h2>
               
-              <p className="text-slate-600 mb-4 text-lg">has successfully completed the course</p>
+              <p className="text-slate-600 mb-2 sm:mb-4 text-sm sm:text-lg">has successfully completed the course</p>
               
-              <h3 className="text-2xl font-bold text-slate-800 mb-6">"{certificateData.title}"</h3>
+              <h3 className="text-lg sm:text-2xl font-bold text-slate-800 mb-4 sm:mb-6 break-words">"{certificateData.title}"</h3>
               
-              <p className="text-slate-600 mb-8">
+              <p className="text-slate-600 mb-4 sm:mb-8 text-sm sm:text-base">
                 achieving a final score of <span className="font-bold text-cyan-600">{certificateData.finalScore}% ({certificateData.finalGrade})</span>
               </p>
 
-              <div className="flex justify-between items-end mt-16 pt-8 border-t border-slate-200">
-                <div className="text-left">
-                  <p className="text-sm font-bold text-slate-800">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider mt-1">Date Issued</p>
+              <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mt-8 sm:mt-16 pt-4 sm:pt-8 border-t border-slate-200 gap-6 sm:gap-0">
+                <div className="text-center sm:text-left">
+                  <p className="text-xs sm:text-sm font-bold text-slate-800">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-500 uppercase tracking-wider mt-1">Date Issued</p>
                 </div>
                 
                 <div className="text-center">
-                   <p className="font-serif italic text-xl text-slate-800 border-b border-slate-400 pb-1 px-4">LearnHub LMS</p>
-                   <p className="text-xs text-slate-500 uppercase tracking-wider mt-1">Authorized Signature</p>
+                   <p className="font-serif italic text-lg sm:text-xl text-slate-800 border-b border-slate-400 pb-1 px-4">LearnHub LMS</p>
+                   <p className="text-[10px] sm:text-xs text-slate-500 uppercase tracking-wider mt-1">Authorized Signature</p>
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons (Hidden on Print) */}
-            <div className="mt-6 flex justify-center gap-4 print:hidden">
+            <div className="mt-4 sm:mt-6 flex justify-center gap-4 print:hidden">
               <button 
                 onClick={() => window.print()} 
-                className="bg-cyan-500 text-white font-medium py-3 px-8 rounded-xl hover:bg-cyan-600 transition flex items-center gap-2 shadow-lg"
+                className="w-full sm:w-auto bg-cyan-500 text-white font-medium py-2 sm:py-3 px-4 sm:px-8 rounded-xl hover:bg-cyan-600 transition flex items-center justify-center gap-2 shadow-lg text-sm sm:text-base"
               >
-                <Printer className="w-5 h-5" /> Print / Save as PDF
+                <Printer className="w-4 h-4 sm:w-5 sm:h-5" /> Print / Save as PDF
               </button>
             </div>
 

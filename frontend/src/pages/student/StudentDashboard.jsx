@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // <-- Added useEffect
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import api from '../../api/axios';
@@ -22,10 +22,26 @@ const StudentDashboard = () => {
   const [aiResponse, setAiResponse] = useState('');
   const [isAiLoading, setIsAiLoading] = useState(false);
 
+  // VIRTUAL LAB STATE
+  const [labs, setLabs] = useState([]);
+
   const gradingData = [
     { name: 'Overall', value: 68, color: '#06b6d4' },
     { name: 'Remaining', value: 32, color: theme === 'dark' ? '#334155' : '#e2e8f0' },
   ];
+
+  // Fetch Virtual Labs on load
+  useEffect(() => {
+    const fetchLabs = async () => {
+      try {
+        const res = await api.get('/labs');
+        setLabs(res.data);
+      } catch (error) {
+        console.error("Error fetching labs for dashboard:", error);
+      }
+    };
+    fetchLabs();
+  }, []);
 
   const handlePayNow = async () => {
     if (!phone || phone.length < 12) {
@@ -65,7 +81,6 @@ const StudentDashboard = () => {
   };
 
   return (
-    // CHANGED: Main layout stacks on mobile
     <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row p-4 transition-colors duration-300">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
       
@@ -73,7 +88,6 @@ const StudentDashboard = () => {
 
       <div className="flex-1 w-full min-w-0 lg:pl-6 overflow-y-auto h-screen pb-10 relative z-10">
         
-        {/* CHANGED: Header responsive */}
         <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white dark:bg-slate-900 rounded-2xl p-4 mb-4 shadow-sm border border-white/50 dark:border-slate-800 transition-colors duration-300 gap-4">
           <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
             <div className="bg-gradient-to-r from-blue-700 to-cyan-500 text-transparent bg-clip-text text-2xl lg:text-3xl font-extrabold flex items-center gap-2">
@@ -100,7 +114,6 @@ const StudentDashboard = () => {
           </div>
         </header>
 
-        {/* CHANGED: Banner responsive */}
         <div className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-xl p-4 flex flex-col md:flex-row justify-between items-center mb-6 shadow-md gap-4 text-center md:text-left">
           <div className="flex flex-col md:flex-row items-center gap-3 min-w-0">
             <span className="text-2xl shrink-0">📢</span>
@@ -154,13 +167,29 @@ const StudentDashboard = () => {
               </div>
             </div>
 
+            {/* VIRTUAL LAB CARD - NOW DYNAMIC */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
               <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-4 truncate"><FlaskConical className="w-4 h-4 shrink-0"/> Virtual Lab</h3>
+              
               <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1 rounded flex items-center gap-1 text-sm truncate"><Lock className="w-3 h-3 shrink-0"/> Python</span>
-                <span className="bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-3 py-1 rounded flex items-center gap-1 text-xs truncate"><Lock className="w-3 h-3 shrink-0"/> LOCKED</span>
+                {labs.length === 0 ? (
+                  <span className="text-sm text-slate-500 dark:text-slate-400">No labs available</span>
+                ) : (
+                  labs.slice(0, 2).map((lab, index) => (
+                    <span key={lab._id || index} className={`px-3 py-1 rounded flex items-center gap-1 text-sm truncate ${lab.status === 'Locked' ? 'bg-slate-200 dark:bg-slate-700 text-slate-500' : 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400'}`}>
+                      {lab.status === 'Locked' ? <Lock className="w-3 h-3 shrink-0"/> : <PlayCircle className="w-3 h-3 shrink-0"/>} 
+                      {lab.title}
+                    </span>
+                  ))
+                )}
               </div>
-              <button className="w-full bg-slate-300 dark:bg-slate-800 text-slate-600 dark:text-slate-500 font-medium py-2 rounded-xl cursor-not-allowed flex items-center justify-center gap-2 truncate">Launch Lab <Lock className="w-4 h-4 shrink-0"/></button>
+              
+              <button 
+                onClick={() => navigate('/student/virtual-lab')} 
+                className="w-full bg-cyan-500 dark:bg-cyan-600 text-white hover:bg-cyan-600 dark:hover:bg-cyan-700 font-medium py-2 rounded-xl flex items-center justify-center gap-2 transition truncate"
+              >
+                Go to Virtual Labs
+              </button>
             </div>
 
           </div>
@@ -213,7 +242,8 @@ const StudentDashboard = () => {
                <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center min-w-0">
                   <Mail className="w-6 h-6 text-slate-500 dark:text-slate-400 mb-2 shrink-0"/>
                   <h4 className="font-bold text-slate-800 dark:text-white text-sm mb-1 truncate">Email Instructor</h4>
-                  <button className="border border-cyan-500 text-cyan-500 dark:text-cyan-400 text-xs font-medium px-4 py-1.5 rounded-lg w-full hover:bg-cyan-50 dark:hover:bg-cyan-900/20 transition truncate">Send Email</button>
+                  {/* FIXED: Added onClick handler to route to messages */}
+                  <button onClick={() => navigate('/student/messages')} className="border border-cyan-500 text-cyan-500 dark:text-cyan-400 text-xs font-medium px-4 py-1.5 rounded-lg w-full hover:bg-cyan-50 dark:hover:bg-cyan-900/20 transition truncate">Send Email</button>
                </div>
                <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center min-w-0">
                   <h4 className="font-bold text-slate-800 dark:text-white text-xs mb-2 truncate">Grading</h4>
@@ -273,11 +303,10 @@ const StudentDashboard = () => {
               </div>
             </div>
 
-            {/* AI Teaching Assistant Card - NOW FUNCTIONAL */}
+            {/* AI Teaching Assistant Card */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 relative min-w-0">
               <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-2 truncate">AI Teaching Assistant ✨</h3>
               
-              {/* Chat Display Area */}
               {aiResponse && (
                 <div className="mb-3 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 max-h-32 overflow-y-auto">
                   {aiResponse}

@@ -7,11 +7,11 @@ const courseSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   instructorId: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', required: true },
   
-  // NEW: Array to track enrolled students
   enrolledStudents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Staff' }],
 
   videoUrl: { type: String }, 
   documentUrl: { type: String },
+  textContent: { type: String, default: '' }, // <-- NEW FIELD ADDED
   status: { type: String, default: 'Published' }
 }, { timestamps: true });
 

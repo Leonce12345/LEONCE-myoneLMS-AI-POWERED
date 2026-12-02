@@ -16,7 +16,6 @@ const Profile = () => {
   });
   const [avatarFile, setAvatarFile] = useState(null);
   
-  // Helper to format the URL correctly
   const getAvatarUrl = (path, name) => {
     if (!path) return `https://ui-avatars.com/api/?name=${name}&background=random`;
     if (path.startsWith('/uploads/')) return `http://localhost:5000${path}`;
@@ -46,13 +45,10 @@ const Profile = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      // Update local storage so Sidebar updates instantly
       localStorage.setItem('user_data', JSON.stringify(res.data.user));
       localStorage.setItem('user', JSON.stringify(res.data.user));
       
       alert('Profile updated successfully!');
-      
-      // Force a small reload of the page to reflect new avatar globally
       window.location.reload(); 
     } catch (error) {
       console.error(error);
@@ -96,25 +92,26 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex transition-colors duration-300">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row transition-colors duration-300">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
       
       <Sidebar role={storedUser.role} user={storedUser} />
       
-      <div className="flex-1 p-6 overflow-y-auto h-screen relative z-10">
+      {/* CHANGED: Added w-full min-w-0 */}
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen relative z-10">
         
         <div className="flex items-center gap-4 mb-6">
-          <button onClick={() => navigate(`/${storedUser.role}/dashboard`)} className="bg-white/80 dark:bg-slate-800 p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition shadow-sm">
+          <button onClick={() => navigate(`/${storedUser.role}/dashboard`)} className="bg-white/80 dark:bg-slate-800 p-2 rounded-full hover:bg-white dark:hover:bg-slate-700 transition shadow-sm shrink-0">
             <ArrowLeft className="w-5 h-5 text-slate-700 dark:text-slate-300" />
           </button>
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">My Profile</h1>
+          <h1 className="text-xl lg:text-2xl font-bold text-slate-800 dark:text-white truncate">My Profile</h1>
         </div>
 
         <div className="max-w-3xl bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden mb-8">
           
-          {/* Cover & Avatar */}
           <div className="h-32 bg-gradient-to-r from-cyan-400 to-blue-500 relative">
-            <div className="absolute -bottom-10 left-8">
+            {/* CHANGED: left-4 sm:left-8 for mobile */}
+            <div className="absolute -bottom-10 left-4 sm:left-8">
               <div className="w-24 h-24 bg-slate-200 dark:bg-slate-700 rounded-full border-4 border-white dark:border-slate-900 flex items-center justify-center relative group cursor-pointer overflow-hidden shadow-md">
                 <img src={avatarPreview} alt="Profile" className="w-full h-full object-cover" />
                 <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
@@ -125,7 +122,8 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="pt-14 p-8">
+          {/* CHANGED: p-4 sm:p-8 for mobile */}
+          <div className="pt-14 p-4 sm:p-8">
             <form onSubmit={handleProfileUpdate} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
@@ -151,7 +149,7 @@ const Profile = () => {
               </div>
               
               <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button type="submit" disabled={isUpdatingProfile} className="bg-cyan-500 text-white px-6 py-2.5 rounded-xl font-medium shadow-md hover:bg-cyan-600 transition flex items-center gap-2 disabled:opacity-70">
+                <button type="submit" disabled={isUpdatingProfile} className="w-full sm:w-auto bg-cyan-500 text-white px-6 py-2.5 rounded-xl font-medium shadow-md hover:bg-cyan-600 transition flex items-center justify-center gap-2 disabled:opacity-70">
                   {isUpdatingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} 
                   {isUpdatingProfile ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -164,12 +162,13 @@ const Profile = () => {
         <div className="max-w-3xl bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
           <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
             <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Lock className="w-5 h-5 text-cyan-500" /> Security Settings
+              <Lock className="w-5 h-5 text-cyan-500 shrink-0" /> Security Settings
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Update your account password here.</p>
           </div>
           
-          <div className="p-8">
+          {/* CHANGED: p-4 sm:p-8 for mobile */}
+          <div className="p-4 sm:p-8">
             <form onSubmit={handlePasswordChange} className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
@@ -208,7 +207,7 @@ const Profile = () => {
               </div>
 
               <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                <button type="submit" disabled={isUpdatingPassword} className="bg-slate-800 dark:bg-slate-700 text-white px-6 py-2.5 rounded-xl font-medium shadow-md hover:bg-slate-900 dark:hover:bg-slate-600 transition flex items-center gap-2 disabled:opacity-70">
+                <button type="submit" disabled={isUpdatingPassword} className="w-full sm:w-auto bg-slate-800 dark:bg-slate-700 text-white px-6 py-2.5 rounded-xl font-medium shadow-md hover:bg-slate-900 dark:hover:bg-slate-600 transition flex items-center justify-center gap-2 disabled:opacity-70">
                   {isUpdatingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />} 
                   {isUpdatingPassword ? 'Updating...' : 'Update Password'}
                 </button>

@@ -19,13 +19,12 @@ const Messages = () => {
   
   const messagesEndRef = useRef(null);
 
-  // Fetch Contacts on mount
   useEffect(() => {
     const fetchContacts = async () => {
       try {
         const res = await api.get('/messages/contacts');
         setContacts(res.data);
-        if (res.data.length > 0) setSelectedContact(res.data[0]); // Select first contact by default
+        if (res.data.length > 0) setSelectedContact(res.data[0]); 
       } catch (error) {
         console.error("Error fetching contacts:", error);
       } finally {
@@ -35,7 +34,6 @@ const Messages = () => {
     fetchContacts();
   }, []);
 
-  // Fetch messages and poll for new ones
   useEffect(() => {
     if (!selectedContact) return;
 
@@ -48,13 +46,12 @@ const Messages = () => {
       }
     };
 
-    fetchMessages(); // Initial fetch
-    const interval = setInterval(fetchMessages, 3000); // Poll every 3 seconds
+    fetchMessages(); 
+    const interval = setInterval(fetchMessages, 3000); 
 
     return () => clearInterval(interval);
   }, [selectedContact]);
 
-  // Auto-scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -69,7 +66,7 @@ const Messages = () => {
         receiver: selectedContact._id,
         text: newMessage
       });
-      setMessages([...messages, res.data]); // Optimistically update UI
+      setMessages([...messages, res.data]); 
       setNewMessage('');
     } catch (error) {
       console.error("Error sending message:", error);
@@ -84,18 +81,24 @@ const Messages = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row">
       <Sidebar role={user.role} user={user} />
-      <div className="flex-1 p-6 overflow-y-auto h-screen flex flex-col">
-        <div className="flex items-center gap-4 mb-6">
-          <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm"><ArrowLeft className="w-5 h-5 text-slate-700" /></button>
-          <h1 className="text-2xl font-bold text-slate-800">Discussion & Messages</h1>
+      
+      {/* CHANGED: Added w-full min-w-0 */}
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen flex flex-col">
+        <div className="flex items-center gap-4 mb-6 shrink-0">
+          <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
+            <ArrowLeft className="w-5 h-5 text-slate-700" />
+          </button>
+          <h1 className="text-xl lg:text-2xl font-bold text-slate-800 truncate">Discussion & Messages</h1>
         </div>
 
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-100 flex overflow-hidden max-w-5xl mx-auto w-full h-[75vh]">
-          {/* Contact List */}
-          <div className="w-1/3 border-r border-slate-100 flex flex-col">
-            <div className="p-4 border-b border-slate-100">
+        {/* CHANGED: Chat container stacks vertically on mobile, side-by-side on desktop */}
+        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col lg:flex-row overflow-hidden max-w-5xl mx-auto w-full h-[80vh] lg:h-[75vh]">
+          
+          {/* Contact List - CHANGED: Takes top 30% on mobile, side column on desktop */}
+          <div className="w-full lg:w-1/3 border-b lg:border-b-0 lg:border-r border-slate-100 flex flex-col h-[30%] lg:h-full shrink-0">
+            <div className="p-4 border-b border-slate-100 shrink-0">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                 <input 
@@ -122,10 +125,9 @@ const Messages = () => {
                     }`}
                   >
                     <p className="font-semibold text-slate-800 text-sm flex items-center justify-between">
-                      {contact.name}
-                      <span className="text-[10px] font-normal text-slate-400 capitalize bg-slate-100 px-1.5 py-0.5 rounded">{contact.role}</span>
+                      <span className="truncate">{contact.name}</span>
+                      <span className="text-[10px] font-normal text-slate-400 capitalize bg-slate-100 px-1.5 py-0.5 rounded shrink-0">{contact.role}</span>
                     </p>
-                    {/* Removed mock text, replaced with static "Click to chat" */}
                     <p className="text-xs text-slate-500 truncate mt-1">Click to open conversation</p>
                   </div>
                 ))
@@ -133,14 +135,14 @@ const Messages = () => {
             </div>
           </div>
           
-          {/* Chat Area */}
-          <div className="flex-1 flex flex-col bg-slate-50/30">
+          {/* Chat Area - CHANGED: Takes remaining height on mobile */}
+          <div className="w-full lg:flex-1 flex flex-col bg-slate-50/30 h-[70%] lg:h-full min-w-0">
             {selectedContact ? (
               <>
-                <div className="p-4 border-b border-slate-100 bg-white flex justify-between items-center">
-                  <div>
-                    <h3 className="font-bold text-slate-800">{selectedContact.name}</h3>
-                    <p className="text-xs text-green-500 flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500"></span> Online</p>
+                <div className="p-4 border-b border-slate-100 bg-white flex justify-between items-center shrink-0">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-slate-800 truncate">{selectedContact.name}</h3>
+                    <p className="text-xs text-green-500 flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 shrink-0"></span> Online</p>
                   </div>
                 </div>
                 
@@ -155,7 +157,7 @@ const Messages = () => {
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${isMe ? 'bg-cyan-500 text-white' : 'bg-slate-300 text-slate-700'}`}>
                             {isMe ? 'Me' : selectedContact.name.charAt(0)}
                           </div>
-                          <div className={`p-3 rounded-2xl border text-sm shadow-sm max-w-[70%] ${
+                          <div className={`p-3 rounded-2xl border text-sm shadow-sm max-w-[80%] lg:max-w-[70%] break-words ${
                             isMe 
                               ? 'bg-cyan-500 text-white rounded-tr-none border-cyan-500' 
                               : 'bg-white text-slate-700 rounded-tl-none border-slate-100'
@@ -169,7 +171,7 @@ const Messages = () => {
                   <div ref={messagesEndRef} />
                 </div>
                 
-                <div className="p-4 bg-white border-t border-slate-100">
+                <div className="p-4 bg-white border-t border-slate-100 shrink-0">
                   <form onSubmit={handleSendMessage} className="relative">
                     <input 
                       type="text" 
@@ -189,7 +191,7 @@ const Messages = () => {
                 </div>
               </>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-slate-400">
+              <div className="flex-1 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
                 <p>Select a conversation to start chatting</p>
               </div>
             )}

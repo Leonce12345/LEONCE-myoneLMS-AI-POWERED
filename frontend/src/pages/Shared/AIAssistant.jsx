@@ -8,20 +8,17 @@ const AIAssistant = () => {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user_data')) || { name: 'User', role: 'student' };
 
-  // General Chat State
   const [messages, setMessages] = useState([
     { role: 'assistant', content: 'Hello! I am your AI Assistant. How can I help you today?' }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   
-  // Student Specific State (Vector Search)
   const [courses, setCourses] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState('');
   
   const messagesEndRef = useRef(null);
 
-  // Fetch courses only if the user is a student
   useEffect(() => {
     if (user.role === 'student') {
       const fetchMyCourses = async () => {
@@ -46,7 +43,6 @@ const AIAssistant = () => {
     e.preventDefault();
     if (!input.trim()) return;
 
-    // Validation for students
     if (user.role === 'student' && !selectedCourse) {
       alert("Please enroll in a course with uploaded materials first.");
       return;
@@ -60,10 +56,8 @@ const AIAssistant = () => {
     try {
       let response;
       if (user.role === 'student') {
-        // Student asks based on specific course PDFs
         response = await api.post('/ai/ask', { courseId: selectedCourse, question: userMessage });
       } else {
-        // Admin/Instructor asks general platform questions
         response = await api.post('/ai/general-chat', { question: userMessage });
       }
       setMessages(prev => [...prev, { role: 'assistant', content: response.data.answer }]);
@@ -76,37 +70,37 @@ const AIAssistant = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row">
       <Sidebar role={user.role} user={user} />
       
-      <div className="flex-1 p-6 overflow-y-auto h-screen flex flex-col">
+      {/* CHANGED: Added w-full min-w-0 */}
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen flex flex-col">
         
-        <div className="flex items-center gap-4 mb-6">
-          <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm">
+        <div className="flex items-center gap-4 mb-6 shrink-0">
+          <button onClick={() => navigate(`/${user.role}/dashboard`)} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
             <ArrowLeft className="w-5 h-5 text-slate-700" />
           </button>
-          <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            AI Teaching Assistant <Sparkles className="w-5 h-5 text-cyan-500"/>
+          <h1 className="text-xl lg:text-2xl font-bold text-slate-800 flex items-center gap-2 truncate">
+            AI Teaching Assistant <Sparkles className="w-5 h-5 text-cyan-500 shrink-0"/>
           </h1>
         </div>
 
         <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden max-w-4xl mx-auto w-full h-[75vh]">
           
-          {/* Top Bar */}
-          <div className="bg-slate-50 p-4 border-b border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
+          {/* Top Bar - CHANGED: Stacks on mobile */}
+          <div className="bg-slate-50 p-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2 text-sm text-slate-600 font-medium shrink-0">
               <span className="w-2 h-2 rounded-full bg-green-500"></span> 
               {user.role === 'student' ? 'Vector Search Active' : 'Platform Assistant Active'}
             </div>
             
-            {/* Show Course Dropdown ONLY for Students */}
             {user.role === 'student' && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500 font-medium">Select Course:</span>
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                <span className="text-xs text-slate-500 font-medium shrink-0">Select Course:</span>
                 <select 
                   value={selectedCourse} 
                   onChange={(e) => setSelectedCourse(e.target.value)}
-                  className="bg-white border border-slate-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-cyan-500"
+                  className="bg-white border border-slate-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-cyan-500 truncate w-full sm:w-auto"
                 >
                   {courses.length === 0 ? (
                     <option value="">No enrolled courses</option>
@@ -119,7 +113,7 @@ const AIAssistant = () => {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50/30">
+          <div className="flex-1 p-4 lg:p-6 overflow-y-auto space-y-4 bg-slate-50/30">
             {messages.map((msg, index) => (
               <div key={index} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}>
                 {msg.role === 'assistant' && (
@@ -128,7 +122,7 @@ const AIAssistant = () => {
                   </div>
                 )}
                 
-                <div className={`p-3 rounded-2xl text-sm shadow-sm max-w-[80%] ${
+                <div className={`p-3 rounded-2xl text-sm shadow-sm max-w-[90%] sm:max-w-[80%] break-words ${
                   msg.role === 'user' 
                     ? 'bg-cyan-500 text-white rounded-tr-none' 
                     : 'bg-white border border-slate-100 text-slate-700 rounded-tl-none'
@@ -153,7 +147,7 @@ const AIAssistant = () => {
           </div>
 
           {/* Input Area */}
-          <div className="p-4 border-t border-slate-100 bg-white">
+          <div className="p-4 border-t border-slate-100 bg-white shrink-0">
             <form onSubmit={handleSendMessage} className="relative">
               <input 
                 type="text" 

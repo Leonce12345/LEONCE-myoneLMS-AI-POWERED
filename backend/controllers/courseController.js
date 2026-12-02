@@ -41,7 +41,8 @@ const createCourse = async (req, res) => {
       price: req.body.price,
       instructorId: req.body.instructorId,
       videoUrl: videoFile,
-      documentUrl: documentFile
+      documentUrl: documentFile,
+      textContent: req.body.textContent || '' // <-- ADDED
     });
 
     await newCourse.save();
@@ -61,7 +62,7 @@ const createCourse = async (req, res) => {
         });
         
         await CourseChunk.create({
-          courseId: newCourse._id.toString(), // <-- Converts ObjectId to String
+          courseId: newCourse._id.toString(),
           text: chunk,
           embedding: embeddingResponse.data[0].embedding
         });
@@ -104,7 +105,6 @@ const enrollInCourse = async (req, res) => {
 
 const getCourseById = async (req, res) => {
   try {
-    // ADDED: .populate('enrolledStudents', 'name email') to fix the attendance list
     const course = await Course.findById(req.params.courseId)
       .populate('instructorId', 'name')
       .populate('enrolledStudents', 'name email');
@@ -124,4 +124,69 @@ const getInstructorCourseDetail = async (req, res) => {
   } catch (error) { res.status(500).json({ message: 'Server error' }); }
 };
 
-module.exports = { createCourse, getInstructorCourses, getAllCourses, enrollInCourse, getCourseById, getInstructorCourseDetail };
+// ===== NEW: Update Course and Manage Files =====
+const updateCourse = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.courseId);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    // 1. Update Text Fields
+    if (req.body.title) course.title = req.body.title;
+    if (req.body.description) course.description = req.body.description;
+    if (req.body.category) course.category = req.body.category;
+    if (req.body.price) course.price = req.body.price;
+    if (req.body.textContent !== undefined) course.textContent = req.body.textContent;
+
+    // 2. Handle Explicit File Deletions
+    if (req.body.removeVideo === 'true' && course.videoUrl) {
+      if (fs.existsSync(course.videoUrl)) fs.unlinkSync(course.videoUrl);
+      course.videoUrl = null;
+    }
+    if (req.body.removeDocument === 'true' && course.documentUrl) {
+      if (fs.existsSync(course.documentUrl)) fs.unlinkSync(course.documentUrl);
+      await CourseChunk.deleteMany({ courseId: course._id.toString() }); // Delete AI chunks
+      course.documentUrl = null;
+    }
+
+    // 3. Handle New File Uploads
+    if (req.files) {
+      if (req.files.video) {
+        if (course.videoUrl && fs.existsSync(course.videoUrl)) fs.unlinkSync(course.videoUrl);
+        course.videoUrl = req.files.video[0].path;
+      }
+      if (req.files.document) {
+        if (course.documentUrl && fs.existsSync(course.documentUrl)) fs.unlinkSync(course.documentUrl);
+        await CourseChunk.deleteMany({ courseId: course._id.toString() });
+        
+        course.documentUrl = req.files.document[0].path;
+        
+        // Process new PDF for AI
+        console.log("Processing updated PDF for AI...");
+        const dataBuffer = fs.readFileSync(course.documentUrl);
+        const pdfData = await pdf(dataBuffer);
+        const chunks = chunkText(pdfData.text);
+
+        for (const chunk of chunks) {
+          if (!chunk.trim()) continue;
+          const embeddingResponse = await openai.embeddings.create({
+            model: "text-embedding-3-small",
+            input: chunk,
+          });
+          await CourseChunk.create({
+            courseId: course._id.toString(),
+            text: chunk,
+            embedding: embeddingResponse.data[0].embedding
+          });
+        }
+      }
+    }
+
+    await course.save();
+    res.status(200).json({ message: 'Course updated successfully', course });
+  } catch (error) {
+    console.error("Error updating course:", error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = { createCourse, getInstructorCourses, getAllCourses, enrollInCourse, getCourseById, getInstructorCourseDetail, updateCourse };
