@@ -34,17 +34,20 @@ exports.registerStaff = async (req, res) => {
             otpExpiry: Date.now() + 10 * 60 * 1000
         });
         await newStaff.save();
-        let emailSent = false;
         if (process.env.NODE_ENV !== 'test') {
             try {
                 await sendOTPEmail(normalizedEmail, otp);
-                emailSent = true;
             } catch (emailErr) {
                 console.error('Failed to send registration OTP email:', emailErr.message);
+                return res.status(503).json({
+                    message: 'Your account was created, but we could not send the verification code. Please try logging in later to request a new code.'
+                });
             }
         }
         res.status(201).json({
-            message: emailSent ? 'Registration successful. Please verify your OTP.' : 'Registration successful, but failed to send OTP email.',
+            message: process.env.NODE_ENV === 'test'
+                ? 'Registration successful. OTP generated for testing.'
+                : 'Registration successful. Please verify your OTP.',
             requiresOTP: true,
             email: newStaff.email
         });
@@ -74,17 +77,20 @@ exports.loginStaff = async (req, res) => {
         staff.otp = otp;
         staff.otpExpiry = Date.now() + 10 * 60 * 1000;
         await staff.save();
-        let emailSent = false;
         if (process.env.NODE_ENV !== 'test') {
             try {
                 await sendOTPEmail(staff.email, otp);
-                emailSent = true;
             } catch (emailErr) {
                 console.error('Failed to send login OTP email:', emailErr.message);
+                return res.status(503).json({
+                    message: 'We could not send your verification code. Please try again later.'
+                });
             }
         }
         res.status(200).json({
-            message: emailSent ? 'Credentials valid. OTP sent to email.' : 'Credentials valid, but failed to send OTP email.',
+            message: process.env.NODE_ENV === 'test'
+                ? 'OTP generated for testing.'
+                : 'OTP sent to email.',
             requiresOTP: true,
             email: staff.email
         });
@@ -146,15 +152,16 @@ exports.forgotPassword = async (req, res) => {
         staff.resetToken = null;
         staff.resetTokenExpiry = null;
         await staff.save();
-        let emailSent = false;
         try {
             await sendOTPEmail(staff.email, otp);
-            emailSent = true;
         } catch (err) {
             console.error('Failed to send reset OTP:', err.message);
+            return res.status(503).json({
+                message: 'We could not send your password reset code. Please try again later.'
+            });
         }
         res.status(200).json({
-            message: emailSent ? 'Password reset code sent to email' : 'Code generated but email failed to send',
+            message: 'Password reset code sent to email.',
             email: staff.email
         });
     } catch (error) {

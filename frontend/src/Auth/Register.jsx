@@ -50,7 +50,7 @@ export default function Register() {
     } catch (error) {
       console.error("Failed to connect to server:", error);
       if (error.response) {
-        alert(`Registration failed: ${error.response.data?.message || error.response.data?.error || 'Registration failed'}`);
+        alert(error.response.data?.message || error.response.data?.error || 'Registration failed');
       } else {
         alert("Could not connect to the server. Make sure your Node backend is running!");
       }
