@@ -21,7 +21,7 @@ const messageRoutes = require('./routes/messageRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const adminRoutes = require('./routes/adminRoutes'); 
 const labRoutes = require('./routes/labRoutes'); 
-const settingRoutes = require('./routes/settingRoutes'); // <-- NEW IMPORT
+const settingRoutes = require('./routes/settingRoutes'); 
 
 const app = express();
 app.set('trust proxy', 1);
@@ -51,7 +51,8 @@ app.use(passport.session());
 passport.use(new GoogleStrategy({
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: `${process.env.BACKEND_URL}/auth/google/callback`
+        callbackURL: `${process.env.BACKEND_URL}/auth/google/callback`,
+        proxy: true // <-- ADDED: Crucial for Render/Heroku proxy handling
     },
     async(accessToken, refreshToken, profile, done) => {
         try {
@@ -134,13 +135,6 @@ const connectDB = async() => {
 };
 connectDB();
 
-// ==========================================
-// CHANGED: Start the server IMMEDIATELY so Render sees the port open
-// ==========================================
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`[Server] Running on port ${PORT}`));
-
-
 const requireDoubleLayerAuth = (req, res, next) => {
     if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Unauthorized: Session missing' });
     const authHeader = req.headers.authorization;
@@ -163,7 +157,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/search', searchRoutes); 
 app.use('/api/admin', adminRoutes); 
 app.use('/api/labs', labRoutes); 
-app.use('/api/settings', settingRoutes); // <-- NEW MOUNT
+app.use('/api/settings', settingRoutes); 
 
 app.get('/api/users', requireDoubleLayerAuth, async(req, res) => {
     try {
@@ -185,8 +179,21 @@ const handleSocialAuthSuccess = (req, res, user) => {
     });
 };
 
+// ==========================================
+// OAUTH ROUTES (Must be before any fallback routes)
+// ==========================================
+
 app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], prompt: 'select_account' }));
-app.get('/auth/google/callback', passport.authenticate('google', { failureRedirect: `${process.env.FRONTEND_URL}/login` }), (req, res) => handleSocialAuthSuccess(req, res, req.user));
+
+app.get('/auth/google/callback', 
+    (req, res, next) => {
+        // ADDED: Debug log to verify the request hits the server
+        console.log('🔔 Google callback route hit! Query params:', req.query);
+        next();
+    },
+    passport.authenticate('google', { failureRedirect: `${process.env.FRONTEND_URL}/login` }), 
+    (req, res) => handleSocialAuthSuccess(req, res, req.user)
+);
 
 app.get('/auth/facebook', passport.authenticate('facebook', { scope: ['email'] }));
 app.get('/auth/facebook/callback', passport.authenticate('facebook', { failureRedirect: `${process.env.FRONTEND_URL}/login` }), (req, res) => handleSocialAuthSuccess(req, res, req.user));
@@ -217,10 +224,16 @@ app.get('/auth/tiktok/callback', async(req, res) => {
 });
 
 // ==========================================
-// CHANGED: Moved fallback routes to the very bottom
+// FALLBACK ROUTES (Must be at the very bottom)
 // ==========================================
 app.get('/', (req, res) => res.status(200).json({ message: 'API is running...' }));
 app.use((req, res, next) => res.status(404).json({ error: 'Endpoint not found' }));
 app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Server Error', message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong' });
 });
+
+// ==========================================
+// START SERVER (Moved to the absolute bottom)
+// ==========================================
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`[Server] Running on port ${PORT}`));
