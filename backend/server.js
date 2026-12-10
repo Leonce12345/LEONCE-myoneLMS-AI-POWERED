@@ -134,6 +134,13 @@ const connectDB = async() => {
 };
 connectDB();
 
+// ==========================================
+// CHANGED: Start the server IMMEDIATELY so Render sees the port open
+// ==========================================
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`[Server] Running on port ${PORT}`));
+
+
 const requireDoubleLayerAuth = (req, res, next) => {
     if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Unauthorized: Session missing' });
     const authHeader = req.headers.authorization;
@@ -209,11 +216,11 @@ app.get('/auth/tiktok/callback', async(req, res) => {
     } catch (error) { res.redirect(`${process.env.FRONTEND_URL}/login`); }
 });
 
+// ==========================================
+// CHANGED: Moved fallback routes to the very bottom
+// ==========================================
 app.get('/', (req, res) => res.status(200).json({ message: 'API is running...' }));
 app.use((req, res, next) => res.status(404).json({ error: 'Endpoint not found' }));
 app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Server Error', message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong' });
 });
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`[Server] Running on port ${PORT}`));
