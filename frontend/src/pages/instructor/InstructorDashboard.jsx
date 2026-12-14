@@ -40,14 +40,13 @@ const InstructorDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row transition-colors duration-300">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4 transition-colors duration-300">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
       
       <Sidebar role="instructor" user={user} />
 
-      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-screen relative z-10">
+      <div className="flex-1 w-full min-w-0 p-4 lg:p-6 overflow-y-auto h-full md:h-[calc(100vh-2rem)] relative z-10">
         
-        {/* CHANGED: Header responsive */}
         <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
           <div className="flex items-center gap-2">
             <div className="text-blue-600 dark:text-blue-400 text-3xl lg:text-4xl font-extrabold flex items-center gap-2">
@@ -78,7 +77,6 @@ const InstructorDashboard = () => {
           
           <div className="lg:col-span-2 space-y-6">
             
-            {/* CHANGED: Stats Grid responsive */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center text-center cursor-pointer hover:shadow-md min-w-0" onClick={() => navigate('/instructor/courses')}>
                 <BookOpen className="w-6 h-6 text-cyan-500 mb-2 shrink-0" />
@@ -107,7 +105,6 @@ const InstructorDashboard = () => {
               </div>
             </div>
 
-            {/* CHANGED: Table responsive wrapper */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
               <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
                 <h3 className="font-bold text-slate-800 dark:text-white">My Courses</h3>
@@ -174,7 +171,10 @@ const InstructorDashboard = () => {
                </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
+            <div
+              className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0 cursor-pointer"
+              onClick={() => navigate('/instructor/messages')}
+            >
               <h3 className="font-bold text-slate-800 dark:text-white mb-4 truncate">Student Questions from AI</h3>
               <div className="flex flex-col md:flex-row justify-between items-start gap-4 bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
                 <div className="flex gap-3 min-w-0">
@@ -182,12 +182,22 @@ const InstructorDashboard = () => {
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-800 dark:text-white text-sm truncate">Explain overfitting?</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Reply to M</p>
-                    <button className="mt-2 bg-cyan-500 text-white px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-600">Answer</button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate('/instructor/messages'); }}
+                      className="mt-2 bg-cyan-500 text-white px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-600"
+                    >
+                      Answer
+                    </button>
                   </div>
                 </div>
                 <div className="text-left md:text-right min-w-0">
                   <p className="text-sm text-slate-600 dark:text-slate-300 truncate">Can you check the setup?</p>
-                  <button className="mt-2 border border-cyan-500 text-cyan-500 px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-50 dark:hover:bg-cyan-900/30">Reply</button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); navigate('/instructor/messages'); }}
+                    className="mt-2 border border-cyan-500 text-cyan-500 px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                  >
+                    Reply
+                  </button>
                 </div>
               </div>
             </div>
@@ -237,7 +247,10 @@ const InstructorDashboard = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
+            <div
+              className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0 cursor-pointer"
+              onClick={() => navigate('/instructor/attendance')}
+            >
               <h3 className="font-bold text-slate-800 dark:text-white mb-1 truncate">Mark Attendance Today</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 truncate">Intro to Data Science</p>
               <div className="space-y-3 mb-4">
@@ -250,7 +263,12 @@ const InstructorDashboard = () => {
                    <span className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs px-2 py-0.5 rounded font-medium shrink-0">Absent</span>
                 </div>
               </div>
-              <button className="w-full bg-cyan-500 text-white font-medium py-2 rounded-xl hover:bg-cyan-600 transition truncate">Save</button>
+              <button
+                onClick={(e) => { e.stopPropagation(); navigate('/instructor/attendance'); }}
+                className="w-full bg-cyan-500 text-white font-medium py-2 rounded-xl hover:bg-cyan-600 transition truncate"
+              >
+                Save
+              </button>
             </div>
 
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">

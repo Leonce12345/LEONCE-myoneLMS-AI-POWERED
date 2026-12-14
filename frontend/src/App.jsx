@@ -16,8 +16,8 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminCourses from './pages/admin/AdminCourses';
 import AdminPayments from './pages/admin/AdminPayments';
-import AdminSettings from './pages/admin/AdminSettings'; // <-- NEW
-import AdminRBAC from './pages/admin/AdminRBAC'; // <-- NEW
+import AdminSettings from './pages/admin/AdminSettings';
+import AdminRBAC from './pages/admin/AdminRBAC';
 
 // Instructor Pages
 import InstructorDashboard from './pages/instructor/InstructorDashboard';
@@ -40,6 +40,7 @@ import Messages from './pages/Shared/Messages';
 import Profile from './pages/Shared/Profile';
 import VirtualLab from './pages/Shared/VirtualLab';
 import AIAssistant from './pages/Shared/AIAssistant';
+import Calendar from './pages/Shared/Calendar';
 
 function Unauthorized() {
   return (
@@ -75,8 +76,9 @@ function App() {
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/courses" element={<AdminCourses />} />
           <Route path="/admin/payments" element={<AdminPayments />} />
-          <Route path="/admin/settings" element={<AdminSettings />} /> {/* <-- NEW ROUTE */}
-          <Route path="/admin/rbac" element={<AdminRBAC />} /> {/* <-- NEW ROUTE */}
+          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/rbac" element={<AdminRBAC />} />
+          <Route path="/admin/calendar" element={<Calendar />} />
           
           {/* Shared routes accessed by admin */}
           <Route path="/admin/attendance" element={<Attendance />} />
@@ -94,6 +96,7 @@ function App() {
           <Route path="/instructor/courses" element={<MyCoursesInstructor />} />
           <Route path="/instructor/courses/create" element={<CreateCourse />} />
           <Route path="/instructor/courses/:id" element={<CourseDetailInstructor />} />
+          <Route path="/instructor/calendar" element={<Calendar />} />
           {/* Shared routes accessed by instructor */}
           <Route path="/instructor/attendance" element={<Attendance />} />
           <Route path="/instructor/assignments" element={<Assignments />} />
@@ -111,6 +114,7 @@ function App() {
           <Route path="/student/courses/:id" element={<CourseDetailStudent />} />
           <Route path="/student/payments" element={<StudentPayments />} />
           <Route path="/student/certificates" element={<StudentCertificates />} />
+          <Route path="/student/calendar" element={<Calendar />} />
           
           {/* Shared routes accessed by student */}
           <Route path="/student/assignments" element={<Assignments />} />

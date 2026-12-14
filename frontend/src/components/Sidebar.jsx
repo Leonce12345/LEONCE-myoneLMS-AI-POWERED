@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, BookOpen, Users, FileText, BarChart3, 
   FlaskConical, CreditCard, MessageSquare, User, Settings, 
   HelpCircle, LogOut, ShieldCheck, Video, Upload, Sparkles, Award,
-  Menu, X
+  Menu, X, Calendar
 } from 'lucide-react';
 
 const Sidebar = ({ role, user }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
 
   const getAvatarUrl = (path, name) => {
     if (!path) return `https://ui-avatars.com/api/?name=${name}&background=random`;
@@ -16,9 +17,31 @@ const Sidebar = ({ role, user }) => {
     return path;
   };
 
+  const handleLogout = async () => {
+    try {
+      const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      await fetch(`${backend}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout request failed:', error);
+    }
+
+    localStorage.removeItem('jwt_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user_data');
+    localStorage.removeItem('user');
+    sessionStorage.removeItem('app_password_reset_email');
+    sessionStorage.removeItem('app_password_reset_token');
+
+    navigate('/login', { replace: true });
+  };
+
   const menus = {
     admin: [
       { name: 'Switch Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+      { name: 'Calendar', icon: Calendar, path: '/admin/calendar' },
       { type: 'label', text: 'Main' },
       { name: 'Attendance', icon: FileText, path: '/admin/attendance' },
       { name: 'Assignments', icon: FileText, path: '/admin/assignments' },
@@ -33,8 +56,9 @@ const Sidebar = ({ role, user }) => {
       { name: 'RBAC System', icon: ShieldCheck, path: '/admin/rbac' },
     ],
     instructor: [
-      { name: 'Switch Dashboard', icon: LayoutDashboard, path: '/dashboard' }, // <-- ADDED
-      { type: 'label', text: 'Main' }, // <-- ADDED
+      { name: 'Switch Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+      { name: 'Calendar', icon: Calendar, path: '/instructor/calendar' },
+      { type: 'label', text: 'Main' },
       { name: 'Attendance', icon: FileText, path: '/instructor/attendance' },
       { name: 'My Courses', icon: BookOpen, path: '/instructor/courses' },
       { name: 'Students', icon: Users, path: '/instructor/students' },
@@ -49,6 +73,7 @@ const Sidebar = ({ role, user }) => {
     ],
     student: [
       { name: 'Dashboard', icon: LayoutDashboard, path: '/student/dashboard' },
+      { name: 'Calendar', icon: Calendar, path: '/student/calendar' },
       { name: 'My Courses', icon: BookOpen, path: '/student/courses' },
       { name: 'Assignments', icon: FileText, path: '/student/assignments' },
       { name: 'Exams & Results', icon: BarChart3, path: '/student/results' },
@@ -61,7 +86,7 @@ const Sidebar = ({ role, user }) => {
   };
 
   return (
-    <div className="w-full md:w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-lg p-4 flex flex-col h-auto md:h-full overflow-y-auto border border-white/50 dark:border-slate-700 transition-colors duration-300 shrink-0">
+    <div className="w-full md:w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-lg p-4 flex flex-col h-auto md:h-[calc(100vh-2rem)] md:sticky md:top-4 md:self-start overflow-y-auto border border-white/50 dark:border-slate-700 transition-colors duration-300 shrink-0">
       
       <div className="flex md:hidden justify-between items-center mb-2">
         <span className="font-bold text-slate-800 dark:text-white">Navigation Menu</span>
@@ -112,6 +137,16 @@ const Sidebar = ({ role, user }) => {
             );
           })}
         </nav>
+
+        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all text-sm font-medium"
+          >
+            <LogOut className="w-5 h-5 shrink-0" />
+            <span className="truncate">Logout</span>
+          </button>
+        </div>
       </div>
     </div>
   );

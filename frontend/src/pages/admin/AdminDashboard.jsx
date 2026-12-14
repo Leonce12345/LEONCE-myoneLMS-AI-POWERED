@@ -123,7 +123,6 @@ const AdminDashboard = () => {
 
           <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto shrink-0 justify-between xl:justify-end">
             
-            {/* NEW: View As Buttons */}
             <div className="flex items-center gap-2">
               <button onClick={() => navigate('/instructor/dashboard')} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm shrink-0" title="View as Instructor">
                 <Eye className="w-4 h-4" /> <span className="hidden sm:inline">Instructor View</span>
@@ -151,7 +150,6 @@ const AdminDashboard = () => {
           </div>
         </header>
 
-        {/* ... (The rest of your dashboard grid remains completely unchanged) ... */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center gap-4 cursor-pointer hover:shadow-md transition min-w-0" onClick={() => navigate('/admin/users')}>
             <div className="bg-blue-50 dark:bg-slate-800 p-3 rounded-xl text-cyan-500 shrink-0"><Users className="w-8 h-8" /></div>
@@ -227,12 +225,25 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0 cursor-pointer"
+            onClick={() => navigate('/admin/results')}
+          >
             <h3 className="font-bold text-slate-800 dark:text-white mb-1">Manage Results</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">3 Labs • 124 Participating</p>
             <div className="flex flex-wrap gap-2 mb-4">
-              <button className="flex-1 min-w-[120px] bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-cyan-200 dark:hover:bg-cyan-800 transition"><Upload className="w-4 h-4" /> Publish</button>
-              <button className="flex-1 min-w-[120px] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition"><FileText className="w-4 h-4" /> PDF</button>
+              <button
+                onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }}
+                className="flex-1 min-w-[120px] bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-cyan-200 dark:hover:bg-cyan-800 transition"
+              >
+                <Upload className="w-4 h-4" /> Publish
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }}
+                className="flex-1 min-w-[120px] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              >
+                <FileText className="w-4 h-4" /> PDF
+              </button>
             </div>
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Last Active</p>
             <div className="space-y-2 text-xs">
@@ -268,17 +279,35 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col justify-center items-center gap-3 min-w-0">
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col justify-center items-center gap-3 min-w-0 cursor-pointer"
+            onClick={() => navigate('/admin/courses')}
+          >
             <h3 className="font-bold text-slate-800 dark:text-white w-full text-left mb-2 truncate">Course & Module Creation</h3>
-            <button className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"><Video className="w-5 h-5 shrink-0"/> Video Upload</button>
-            <button className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"><Upload className="w-5 h-5 shrink-0"/> PDF Upload</button>
+            <button
+              onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }}
+              className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"
+            >
+              <Video className="w-5 h-5 shrink-0"/> Video Upload
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }}
+              className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"
+            >
+              <Upload className="w-5 h-5 shrink-0"/> PDF Upload
+            </button>
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
             <h3 className="font-bold text-slate-800 dark:text-white mb-1 truncate">Student Enrollment</h3>
             <div className="flex justify-between items-end mb-2 mt-4"><span className="text-lg font-bold text-slate-800 dark:text-white truncate">Progress 62%</span></div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3 mb-4"><div className="bg-cyan-500 h-3 rounded-full" style={{ width: '62%' }}></div></div>
-            <button className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate">Grading Dashboard</button>
+            <button
+              onClick={() => navigate('/admin/results')}
+              className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate"
+            >
+              Grading Dashboard
+            </button>
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 relative min-w-0">

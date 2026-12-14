@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'; // <-- Added useEffect
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import api from '../../api/axios';
@@ -30,7 +30,6 @@ const StudentDashboard = () => {
     { name: 'Remaining', value: 32, color: theme === 'dark' ? '#334155' : '#e2e8f0' },
   ];
 
-  // Fetch Virtual Labs on load
   useEffect(() => {
     const fetchLabs = async () => {
       try {
@@ -65,7 +64,6 @@ const StudentDashboard = () => {
     }
   };
 
-  // AI CHAT FUNCTION
   const handleAiChat = async () => {
     if (!aiQuery.trim()) return;
     setIsAiLoading(true);
@@ -81,12 +79,12 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col lg:flex-row p-4 transition-colors duration-300">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4 transition-colors duration-300">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
       
       <Sidebar role="student" user={user} />
 
-      <div className="flex-1 w-full min-w-0 lg:pl-6 overflow-y-auto h-screen pb-10 relative z-10">
+      <div className="flex-1 w-full min-w-0 lg:pl-6 overflow-y-auto h-full md:h-[calc(100vh-2rem)] pb-10 relative z-10">
         
         <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white dark:bg-slate-900 rounded-2xl p-4 mb-4 shadow-sm border border-white/50 dark:border-slate-800 transition-colors duration-300 gap-4">
           <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
@@ -167,7 +165,6 @@ const StudentDashboard = () => {
               </div>
             </div>
 
-            {/* VIRTUAL LAB CARD - NOW DYNAMIC */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
               <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-4 truncate"><FlaskConical className="w-4 h-4 shrink-0"/> Virtual Lab</h3>
               
@@ -242,7 +239,6 @@ const StudentDashboard = () => {
                <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center min-w-0">
                   <Mail className="w-6 h-6 text-slate-500 dark:text-slate-400 mb-2 shrink-0"/>
                   <h4 className="font-bold text-slate-800 dark:text-white text-sm mb-1 truncate">Email Instructor</h4>
-                  {/* FIXED: Added onClick handler to route to messages */}
                   <button onClick={() => navigate('/student/messages')} className="border border-cyan-500 text-cyan-500 dark:text-cyan-400 text-xs font-medium px-4 py-1.5 rounded-lg w-full hover:bg-cyan-50 dark:hover:bg-cyan-900/20 transition truncate">Send Email</button>
                </div>
                <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center min-w-0">
@@ -303,7 +299,6 @@ const StudentDashboard = () => {
               </div>
             </div>
 
-            {/* AI Teaching Assistant Card */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 relative min-w-0">
               <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-2 truncate">AI Teaching Assistant ✨</h3>
               
