@@ -3,96 +3,57 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import api from '../../api/axios';
 import { useTheme } from '../../hooks/useTheme';
-import { 
-  Search, Bell, Moon, Sun, User, Users, FileText, DollarSign, 
-  Video, Upload, Send, Settings, CheckCircle2, XCircle, BookOpen, Loader2, Eye
-} from 'lucide-react';
+import { Search, Bell, Moon, Sun, User, Users, FileText, DollarSign, Video, Upload, Send, Settings, CheckCircle2, XCircle, BookOpen, Loader2, Eye } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from 'recharts';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const user = JSON.parse(localStorage.getItem('user_data')) || { name: 'Alex Mwangi', role: 'admin', avatar: 'https://i.pravatar.cc/150?img=11' };
-
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState({ users: [], courses: [] });
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
-    if (searchQuery.trim().length < 2) {
-      setSearchResults({ users: [], courses: [] });
-      setShowDropdown(false);
-      return;
-    }
+    if (searchQuery.trim().length < 2) { setSearchResults({ users: [], courses: [] }); setShowDropdown(false); return; }
     const delayDebounceFn = setTimeout(async () => {
       setIsSearching(true);
       try {
         const res = await api.get(`/search?q=${searchQuery}`);
-        setSearchResults(res.data);
-        setShowDropdown(true);
+        setSearchResults(res.data); setShowDropdown(true);
       } catch (error) { console.error("Search error:", error); } finally { setIsSearching(false); }
     }, 300);
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
   const handleResultClick = (type, query) => {
-    setShowDropdown(false);
-    setSearchQuery('');
+    setShowDropdown(false); setSearchQuery('');
     if (type === 'user') navigate(`/admin/users?q=${query}`);
     if (type === 'course') navigate(`/admin/courses?q=${query}`);
   };
 
-  const revenueData = [
-    { name: 'Jan', value: 3000 }, { name: 'Feb', value: 4000 }, { name: 'Mar', value: 5000 },
-    { name: 'Apr', value: 4500 }, { name: 'May', value: 6000 }, { name: 'Jul', value: 7000 },
-  ];
-  const aiUsageData = [
-    { name: 'Mon', value: 40 }, { name: 'Tue', value: 60 }, { name: 'Wed', value: 80 },
-    { name: 'Thu', value: 50 }, { name: 'Fri', value: 90 }, { name: 'Sat', value: 60 }, { name: 'Sun', value: 70 },
-  ];
-  const attendanceData = [
-    { name: 'Present', value: 87, color: '#06b6d4' },
-    { name: 'Absent', value: 8, color: '#f59e0b' },
-    { name: 'Late', value: 5, color: '#eab308' },
-  ];
-  const paymentsData = [
-    { name: 'Paid', value: 92, color: '#06b6d4' },
-    { name: 'Pending', value: 5, color: '#e0f2fe' },
-    { name: 'Failed', value: 3, color: '#94a3b8' },
-  ];
-  const resultsData = [
-    { name: 'A', value: 45, color: '#0ea5e9' },
-    { name: 'B', value: 35, color: '#38bdf8' },
-    { name: 'C', value: 20, color: '#7dd3fc' },
-  ];
+  const revenueData = [{ name: 'Jan', value: 3000 }, { name: 'Feb', value: 4000 }, { name: 'Mar', value: 5000 }, { name: 'Apr', value: 4500 }, { name: 'May', value: 6000 }, { name: 'Jul', value: 7000 }];
+  const aiUsageData = [{ name: 'Mon', value: 40 }, { name: 'Tue', value: 60 }, { name: 'Wed', value: 80 }, { name: 'Thu', value: 50 }, { name: 'Fri', value: 90 }, { name: 'Sat', value: 60 }, { name: 'Sun', value: 70 }];
+  const attendanceData = [{ name: 'Present', value: 87, color: '#06b6d4' }, { name: 'Absent', value: 8, color: '#f59e0b' }, { name: 'Late', value: 5, color: '#eab308' }];
+  const paymentsData = [{ name: 'Paid', value: 92, color: '#06b6d4' }, { name: 'Pending', value: 5, color: '#e0f2fe' }, { name: 'Failed', value: 3, color: '#94a3b8' }];
+  const resultsData = [{ name: 'A', value: 45, color: '#0ea5e9' }, { name: 'B', value: 35, color: '#38bdf8' }, { name: 'C', value: 20, color: '#7dd3fc' }];
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4 transition-colors duration-300">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 md:p-0 gap-4 md:gap-0 transition-colors duration-300 relative">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
-      
       <Sidebar role="admin" user={user} />
-
-      <div className="flex-1 w-full min-w-0 overflow-y-auto h-full md:h-[calc(100vh-2rem)] relative z-10">
-        
-        {/* Header */}
+      <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
         <header className="flex flex-col xl:flex-row justify-between items-start xl:items-center bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl p-4 mb-6 shadow-sm border border-white/50 dark:border-slate-800 gap-4 transition-colors duration-300">
           <div className="flex items-center gap-2">
             <div className="bg-gradient-to-r from-blue-600 to-cyan-400 text-transparent bg-clip-text text-2xl lg:text-3xl font-extrabold flex items-center gap-2 shrink-0">
               <span className="text-cyan-500 text-2xl lg:text-3xl">🎓</span> LearnHub
             </div>
           </div>
-          
           <div className="relative w-full xl:w-96 z-50">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-            <input 
-              type="text" placeholder="Search students/courses..." value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => { if (searchQuery.length >= 2) setShowDropdown(true); }}
-              className="w-full pl-10 pr-10 py-2 rounded-full border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-400 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200" 
-            />
+            <input type="text" placeholder="Search students/courses..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onFocus={() => { if (searchQuery.length >= 2) setShowDropdown(true); }} className="w-full pl-10 pr-10 py-2 rounded-full border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-400 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200" />
             {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 text-cyan-500 w-5 h-5 animate-spin" />}
-
             {showDropdown && (searchResults.users.length > 0 || searchResults.courses.length > 0) && (
               <div className="absolute top-full mt-2 w-full bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden">
                 {searchResults.users.length > 0 && (
@@ -120,32 +81,19 @@ const AdminDashboard = () => {
               </div>
             )}
           </div>
-
           <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto shrink-0 justify-between xl:justify-end">
-            
             <div className="flex items-center gap-2">
-              <button onClick={() => navigate('/instructor/dashboard')} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm shrink-0" title="View as Instructor">
-                <Eye className="w-4 h-4" /> <span className="hidden sm:inline">Instructor View</span>
-              </button>
-              <button onClick={() => navigate('/student/dashboard')} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm shrink-0" title="View as Student">
-                <Eye className="w-4 h-4" /> <span className="hidden sm:inline">Student View</span>
-              </button>
+              <button onClick={() => navigate('/instructor/dashboard')} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm shrink-0" title="View as Instructor"><Eye className="w-4 h-4" /> <span className="hidden sm:inline">Instructor View</span></button>
+              <button onClick={() => navigate('/student/dashboard')} className="flex items-center gap-1.5 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm shrink-0" title="View as Student"><Eye className="w-4 h-4" /> <span className="hidden sm:inline">Student View</span></button>
             </div>
-
             <Bell className="text-slate-500 dark:text-slate-400 w-5 h-5 cursor-pointer hover:text-cyan-500" />
             <div onClick={toggleTheme} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer">
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />} 
-              <span className="hidden sm:inline">Theme</span>
-              <div className="w-10 h-5 bg-slate-300 dark:bg-cyan-600 rounded-full relative transition-colors shrink-0">
-                <div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 shadow transition-all ${theme === 'dark' ? 'right-1' : 'left-1'}`}></div>
-              </div>
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />} <span className="hidden sm:inline">Theme</span>
+              <div className="w-10 h-5 bg-slate-300 dark:bg-cyan-600 rounded-full relative transition-colors shrink-0"><div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 shadow transition-all ${theme === 'dark' ? 'right-1' : 'left-1'}`}></div></div>
             </div>
             <div className="flex items-center gap-3 border-l dark:border-slate-700 pl-4">
               <img src={user.avatar} alt="Admin" className="w-10 h-10 rounded-full object-cover border border-cyan-400 shrink-0" />
-              <div className="min-w-0">
-                <p className="font-bold text-slate-800 dark:text-white text-sm leading-tight truncate">{user.name}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Administrator</p>
-              </div>
+              <div className="min-w-0"><p className="font-bold text-slate-800 dark:text-white text-sm leading-tight truncate">{user.name}</p><p className="text-xs text-slate-500 dark:text-slate-400 truncate">Administrator</p></div>
             </div>
           </div>
         </header>
@@ -225,25 +173,12 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div
-            className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0 cursor-pointer"
-            onClick={() => navigate('/admin/results')}
-          >
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0 cursor-pointer" onClick={() => navigate('/admin/results')}>
             <h3 className="font-bold text-slate-800 dark:text-white mb-1">Manage Results</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">3 Labs • 124 Participating</p>
             <div className="flex flex-wrap gap-2 mb-4">
-              <button
-                onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }}
-                className="flex-1 min-w-[120px] bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-cyan-200 dark:hover:bg-cyan-800 transition"
-              >
-                <Upload className="w-4 h-4" /> Publish
-              </button>
-              <button
-                onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }}
-                className="flex-1 min-w-[120px] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-              >
-                <FileText className="w-4 h-4" /> PDF
-              </button>
+              <button onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }} className="flex-1 min-w-[120px] bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-cyan-200 dark:hover:bg-cyan-800 transition"><Upload className="w-4 h-4" /> Publish</button>
+              <button onClick={(e) => { e.stopPropagation(); navigate('/admin/results'); }} className="flex-1 min-w-[120px] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition"><FileText className="w-4 h-4" /> PDF</button>
             </div>
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Last Active</p>
             <div className="space-y-2 text-xs">
@@ -279,35 +214,17 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div
-            className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col justify-center items-center gap-3 min-w-0 cursor-pointer"
-            onClick={() => navigate('/admin/courses')}
-          >
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col justify-center items-center gap-3 min-w-0 cursor-pointer" onClick={() => navigate('/admin/courses')}>
             <h3 className="font-bold text-slate-800 dark:text-white w-full text-left mb-2 truncate">Course & Module Creation</h3>
-            <button
-              onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }}
-              className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"
-            >
-              <Video className="w-5 h-5 shrink-0"/> Video Upload
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }}
-              className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"
-            >
-              <Upload className="w-5 h-5 shrink-0"/> PDF Upload
-            </button>
+            <button onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }} className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"><Video className="w-5 h-5 shrink-0"/> Video Upload</button>
+            <button onClick={(e) => { e.stopPropagation(); navigate('/admin/courses'); }} className="w-full border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl py-3 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-400 hover:border-cyan-400 dark:hover:border-cyan-500 hover:text-cyan-500 transition"><Upload className="w-5 h-5 shrink-0"/> PDF Upload</button>
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 min-w-0">
             <h3 className="font-bold text-slate-800 dark:text-white mb-1 truncate">Student Enrollment</h3>
             <div className="flex justify-between items-end mb-2 mt-4"><span className="text-lg font-bold text-slate-800 dark:text-white truncate">Progress 62%</span></div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3 mb-4"><div className="bg-cyan-500 h-3 rounded-full" style={{ width: '62%' }}></div></div>
-            <button
-              onClick={() => navigate('/admin/results')}
-              className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate"
-            >
-              Grading Dashboard
-            </button>
+            <button onClick={() => navigate('/admin/results')} className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate">Grading Dashboard</button>
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 relative min-w-0">

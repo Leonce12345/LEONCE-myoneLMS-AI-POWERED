@@ -26,7 +26,7 @@ const CreateCourse = () => {
       data.append('description', formData.description);
       data.append('category', formData.category);
       data.append('price', formData.price);
-      data.append('textContent', formData.textContent); // <-- ADDED
+      data.append('textContent', formData.textContent);
       data.append('instructorId', user._id || user.id);
       if (videoFile) data.append('video', videoFile);
       if (pdfFile) data.append('document', pdfFile);
@@ -45,10 +45,10 @@ const CreateCourse = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 md:p-0 gap-4 md:gap-0 relative transition-colors duration-300">
       <Sidebar role="instructor" user={user} />
 
-      <div className="flex-1 w-full min-w-0 overflow-y-auto h-full md:h-[calc(100vh-2rem)]">
+      <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
         <div className="flex items-center gap-4 mb-6">
           <button onClick={() => navigate('/instructor/dashboard')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
             <ArrowLeft className="w-5 h-5 text-slate-700" />
@@ -90,7 +90,6 @@ const CreateCourse = () => {
               </div>
             </div>
 
-            {/* ADDED: Text Content Area */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
               <h2 className="text-lg font-bold text-slate-800 mb-1">Course Content / Notes</h2>
               <p className="text-xs text-slate-500 mb-4">Type the main learning material or syllabus here.</p>

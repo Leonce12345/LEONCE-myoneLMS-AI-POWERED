@@ -32,10 +32,10 @@ const CourseDetailStudent = () => {
   if (!course) return <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 text-center"><h2 className="text-2xl font-bold mb-2">Course not found</h2><button onClick={() => navigate('/student/courses')} className="text-cyan-500 hover:underline">Go back</button></div>;
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 md:p-0 gap-4 md:gap-0 relative transition-colors duration-300">
       <Sidebar role="student" user={user} />
       
-      <div className="flex-1 w-full min-w-0 overflow-y-auto h-full md:h-[calc(100vh-2rem)]">
+      <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
         <div className="flex items-center gap-4 mb-6">
           <button onClick={() => navigate('/student/courses')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
             <ArrowLeft className="w-5 h-5 text-slate-700" />

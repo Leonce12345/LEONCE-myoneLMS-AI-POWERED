@@ -13,7 +13,6 @@ const CourseDetailInstructor = () => {
   const [course, setCourse] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // EDIT MODAL STATES
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editData, setEditData] = useState({ title: '', description: '', category: '', price: '', textContent: '' });
   const [editVideo, setEditVideo] = useState(null);
@@ -68,7 +67,7 @@ const CourseDetailInstructor = () => {
       if (editPdf) data.append('document', editPdf);
 
       const res = await api.put(`/courses/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
-      setCourse(res.data.course); // Update UI
+      setCourse(res.data.course);
       setIsEditModalOpen(false);
       alert('Course updated successfully!');
     } catch (error) {
@@ -85,10 +84,10 @@ const CourseDetailInstructor = () => {
   const enrolledCount = course.enrolledStudents?.length || 0;
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 md:p-0 gap-4 md:gap-0 relative transition-colors duration-300">
       <Sidebar role="instructor" user={user} />
       
-      <div className="flex-1 w-full min-w-0 overflow-y-auto h-full md:h-[calc(100vh-2rem)]">
+      <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
         <div className="flex items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-4 min-w-0">
             <button onClick={() => navigate('/instructor/courses')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
@@ -179,7 +178,6 @@ const CourseDetailInstructor = () => {
         </div>
       </div>
 
-      {/* EDIT COURSE MODAL */}
       {isEditModalOpen && createPortal(
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999] p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-2xl relative my-8">
@@ -216,7 +214,6 @@ const CourseDetailInstructor = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-                {/* Video Management */}
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
                   <p className="text-sm font-bold text-slate-700 mb-2">Video Lesson</p>
                   {course.videoUrl ? (
@@ -232,7 +229,6 @@ const CourseDetailInstructor = () => {
                   <input type="file" accept="video/*" onChange={e => setEditVideo(e.target.files[0])} className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-100 file:text-cyan-700 hover:file:bg-cyan-200" />
                 </div>
 
-                {/* PDF Management */}
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
                   <p className="text-sm font-bold text-slate-700 mb-2">PDF Notes</p>
                   {course.documentUrl ? (

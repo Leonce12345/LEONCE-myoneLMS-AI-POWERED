@@ -20,21 +20,16 @@ const Sidebar = ({ role, user }) => {
   const handleLogout = async () => {
     try {
       const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
-      await fetch(`${backend}/api/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      });
+      await fetch(`${backend}/api/auth/logout`, { method: 'POST', credentials: 'include' });
     } catch (error) {
       console.error('Logout request failed:', error);
     }
-
     localStorage.removeItem('jwt_token');
     localStorage.removeItem('token');
     localStorage.removeItem('user_data');
     localStorage.removeItem('user');
     sessionStorage.removeItem('app_password_reset_email');
     sessionStorage.removeItem('app_password_reset_token');
-
     navigate('/login', { replace: true });
   };
 
@@ -86,19 +81,17 @@ const Sidebar = ({ role, user }) => {
   };
 
   return (
-    <div className="w-full md:w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-lg p-4 flex flex-col h-auto md:h-[calc(100vh-2rem)] md:sticky md:top-4 md:self-start overflow-y-auto border border-white/50 dark:border-slate-700 transition-colors duration-300 shrink-0">
-      
-      <div className="flex md:hidden justify-between items-center mb-2">
+    <div className="w-full md:w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-lg p-4 flex flex-col h-auto md:h-screen md:sticky md:top-0 md:left-0 md:m-0 md:rounded-none md:rounded-r-2xl overflow-y-auto border border-white/50 dark:border-slate-700 md:border-l-0 md:border-t-0 md:border-b-0 transition-colors duration-300 shrink-0 z-30">
+      <div className="flex md:hidden justify-between items-center">
         <span className="font-bold text-slate-800 dark:text-white">Navigation Menu</span>
         <button onClick={() => setIsOpen(!isOpen)} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300">
           {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      <div className={`${isOpen ? 'flex' : 'hidden'} md:flex flex-col flex-1`}>
-        
+      <div className={`${isOpen ? 'flex' : 'hidden'} md:flex flex-col flex-1 mt-4 md:mt-0`}>
         {role === 'instructor' && (
-          <div className="flex flex-col items-center mb-6 pt-4 border-b dark:border-slate-700 pb-4">
+          <div className="flex flex-col items-center mb-6 pt-2 md:pt-4 border-b dark:border-slate-700 pb-4">
             <img src={getAvatarUrl(user?.avatar, user?.name)} alt="Profile" className="w-20 h-20 rounded-full border-4 border-blue-400 mb-2 object-cover" />
             <h3 className="font-bold text-slate-800 dark:text-white text-lg break-words text-center">{user?.name || 'Sarah Njoki'}</h3>
             <span className="text-blue-500 text-xs font-semibold uppercase tracking-wider">Instructor</span>
@@ -109,7 +102,6 @@ const Sidebar = ({ role, user }) => {
             <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold px-3 py-1.5 rounded-lg text-sm w-full block text-center border border-blue-200 dark:border-blue-800">RBAC • Student</span>
           </div>
         )}
-        
         <nav className="flex-1 space-y-1">
           {menus[role].map((item, index) => {
             if (item.type === 'label') {
@@ -137,12 +129,8 @@ const Sidebar = ({ role, user }) => {
             );
           })}
         </nav>
-
         <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all text-sm font-medium"
-          >
+          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all text-sm font-medium">
             <LogOut className="w-5 h-5 shrink-0" />
             <span className="truncate">Logout</span>
           </button>

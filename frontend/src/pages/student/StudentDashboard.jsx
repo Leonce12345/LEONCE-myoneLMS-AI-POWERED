@@ -17,12 +17,10 @@ const StudentDashboard = () => {
   const [phone, setPhone] = useState('');
   const [isPaying, setIsPaying] = useState(false);
 
-  // AI CHAT STATES
   const [aiQuery, setAiQuery] = useState('');
   const [aiResponse, setAiResponse] = useState('');
   const [isAiLoading, setIsAiLoading] = useState(false);
 
-  // VIRTUAL LAB STATE
   const [labs, setLabs] = useState([]);
 
   const gradingData = [
@@ -79,12 +77,12 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 gap-4 transition-colors duration-300">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2029&auto=format&fit=crop')] bg-cover bg-center bg-fixed flex flex-col md:flex-row p-4 md:p-0 gap-4 md:gap-0 transition-colors duration-300 relative">
       <div className="absolute inset-0 bg-slate-50/50 dark:bg-slate-950/80 pointer-events-none transition-colors duration-300"></div>
       
       <Sidebar role="student" user={user} />
 
-      <div className="flex-1 w-full min-w-0 lg:pl-6 overflow-y-auto h-full md:h-[calc(100vh-2rem)] pb-10 relative z-10">
+      <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
         
         <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white dark:bg-slate-900 rounded-2xl p-4 mb-4 shadow-sm border border-white/50 dark:border-slate-800 transition-colors duration-300 gap-4">
           <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
