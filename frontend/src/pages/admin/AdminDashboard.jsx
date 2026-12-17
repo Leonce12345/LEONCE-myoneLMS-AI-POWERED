@@ -28,6 +28,11 @@ const AdminDashboard = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
+  // AI card states
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiResponse, setAiResponse] = useState('');
+  const [isAiLoading, setIsAiLoading] = useState(false);
+
   useEffect(() => {
     if (searchQuery.trim().length < 2) { setSearchResults({ users: [], courses: [] }); setShowDropdown(false); return; }
     const delayDebounceFn = setTimeout(async () => {
@@ -89,6 +94,20 @@ const AdminDashboard = () => {
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
       setUnreadCount(0);
     } catch (e) {}
+  };
+
+  const handleAiChat = async () => {
+    if (!aiQuery.trim()) return;
+    setIsAiLoading(true);
+    setAiResponse('');
+    try {
+      const res = await api.post('/ai/general-chat', { question: aiQuery });
+      setAiResponse(res.data.answer);
+    } catch (error) {
+      setAiResponse("Sorry, I couldn't connect to the AI right now.");
+    } finally {
+      setIsAiLoading(false);
+    }
   };
 
   const revenueData = stats?.revenueData?.length ? stats.revenueData : [{ name: 'Jan', value: 3000 }, { name: 'Feb', value: 4000 }, { name: 'Mar', value: 5000 }, { name: 'Apr', value: 4500 }, { name: 'May', value: 6000 }, { name: 'Jul', value: 7000 }];
@@ -341,6 +360,7 @@ const AdminDashboard = () => {
             <button onClick={() => navigate('/admin/results')} className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition truncate">Grading Dashboard</button>
           </div>
 
+          {/* AI Teaching Assistant Card - WIRED */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 relative min-w-0">
             <h3 className="font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-2 truncate">✨ AI Teaching Assistant</h3>
             <div className="flex items-center gap-2 text-xs text-green-600 dark:text-green-400 mb-4 bg-green-50 dark:bg-green-900/20 w-max px-2 py-1 rounded-full"><span className="w-2 h-2 rounded-full bg-green-500 shrink-0"></span> <span className="truncate">12 participants online</span></div>
@@ -348,9 +368,29 @@ const AdminDashboard = () => {
               <p className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-1.5 rounded truncate"><FileText className="w-3 h-3 shrink-0"/> Upload PDFs • Embeddings</p>
               <p className="text-center font-medium text-slate-600 dark:text-slate-300 truncate">LLM answer only from provided notes</p>
             </div>
+
+            {aiResponse && (
+              <div className="mb-3 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-700 dark:text-slate-300 max-h-32 overflow-y-auto">
+                {aiResponse}
+              </div>
+            )}
+
             <div className="relative">
-              <input type="text" placeholder="Ask me anything..." className="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-400 text-sm bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white" />
-              <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-cyan-500 text-white p-1.5 rounded-lg hover:bg-cyan-600 transition"><Send className="w-4 h-4 shrink-0" /></button>
+              <input
+                type="text"
+                placeholder="Ask me anything..."
+                value={aiQuery}
+                onChange={(e) => setAiQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAiChat()}
+                className="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-400 text-sm bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white"
+              />
+              <button
+                onClick={handleAiChat}
+                disabled={isAiLoading}
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-cyan-500 text-white p-1.5 rounded-lg hover:bg-cyan-600 transition disabled:opacity-50"
+              >
+                {isAiLoading ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : <Send className="w-4 h-4 shrink-0" />}
+              </button>
             </div>
           </div>
         </div>
