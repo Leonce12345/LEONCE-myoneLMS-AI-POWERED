@@ -3,16 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import api from '../../api/axios';
 import { useTheme } from '../../hooks/useTheme';
-import { 
-  Bell, Moon, Sun, Lock, PlayCircle, FileText, CheckCircle2, 
-  Send, MessageSquare, FlaskConical, Mail, Loader2 
-} from 'lucide-react';
+import { Bell, Moon, Sun, Lock, PlayCircle, FileText, CheckCircle2, Send, MessageSquare, FlaskConical, Mail, Loader2 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const user = JSON.parse(localStorage.getItem('user_data')) || { name: 'Grace', role: 'student' };
+
+  const getAvatarUrl = (path, name) => {
+    if (!path) return '';
+    if (path.startsWith('/uploads/')) return `${(import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').replace(/\/$/, '')}${path}`;
+    return path;
+  };
+  const avatarSrc = getAvatarUrl(user.avatar, user.name);
 
   const [phone, setPhone] = useState('');
   const [isPaying, setIsPaying] = useState(false);
@@ -22,6 +26,10 @@ const StudentDashboard = () => {
   const [isAiLoading, setIsAiLoading] = useState(false);
 
   const [labs, setLabs] = useState([]);
+
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const gradingData = [
     { name: 'Overall', value: 68, color: '#06b6d4' },
@@ -39,6 +47,39 @@ const StudentDashboard = () => {
     };
     fetchLabs();
   }, []);
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const res = await api.get('/notifications');
+        setNotifications(res.data);
+        setUnreadCount(res.data.filter(n => !n.read).length);
+      } catch (error) { console.error("Notifications error:", error); }
+    };
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleNotificationClick = async (n) => {
+    try {
+      if (!n.read) {
+        await api.put(`/notifications/${n._id}/read`);
+        setNotifications(prev => prev.map(item => item._id === n._id ? { ...item, read: true } : item));
+        setUnreadCount(c => Math.max(0, c - 1));
+      }
+    } catch (e) {}
+    setNotificationsOpen(false);
+    if (n.link) navigate(n.link);
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.put('/notifications/read-all');
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      setUnreadCount(0);
+    } catch (e) {}
+  };
 
   const handlePayNow = async () => {
     if (!phone || phone.length < 12) {
@@ -100,12 +141,49 @@ const StudentDashboard = () => {
 
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
-                <Bell className="w-6 h-6 text-slate-600 dark:text-slate-400" />
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-slate-900"></span>
+                <button onClick={() => setNotificationsOpen(!notificationsOpen)} className="relative">
+                  <Bell className="w-6 h-6 text-slate-600 dark:text-slate-400" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+                {notificationsOpen && (
+                  <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50">
+                    <div className="p-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                      <span className="font-bold text-sm text-slate-800 dark:text-white">Notifications</span>
+                      {unreadCount > 0 && (
+                        <button onClick={handleMarkAllRead} className="text-xs text-cyan-600 dark:text-cyan-400 font-semibold hover:underline">Mark all read</button>
+                      )}
+                    </div>
+                    {notifications.length === 0 ? (
+                      <p className="p-4 text-sm text-slate-500 text-center">No notifications yet.</p>
+                    ) : (
+                      notifications.map(n => (
+                        <div key={n._id} onClick={() => handleNotificationClick(n)} className={`p-3 border-b border-slate-50 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 ${!n.read ? 'bg-cyan-50/50 dark:bg-cyan-900/20' : ''}`}>
+                          <p className="text-sm font-semibold text-slate-800 dark:text-white">{n.title}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{n.message}</p>
+                          <p className="text-[10px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
-              <div className="w-10 h-10 bg-cyan-500 text-white rounded-full flex items-center justify-center font-bold text-lg border-2 border-white dark:border-slate-700 shadow-sm cursor-pointer shrink-0" onClick={() => navigate('/student/profile')}>
-                {user.name.charAt(0)}
-              </div>
+
+              {avatarSrc ? (
+                <img
+                  src={avatarSrc}
+                  alt="Profile"
+                  onClick={() => navigate('/student/profile')}
+                  className="w-10 h-10 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-sm cursor-pointer shrink-0"
+                />
+              ) : (
+                <div className="w-10 h-10 bg-cyan-500 text-white rounded-full flex items-center justify-center font-bold text-lg border-2 border-white dark:border-slate-700 shadow-sm cursor-pointer shrink-0" onClick={() => navigate('/student/profile')}>
+                  {user.name.charAt(0)}
+                </div>
+              )}
             </div>
           </div>
         </header>
