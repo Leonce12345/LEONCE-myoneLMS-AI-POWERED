@@ -9,7 +9,11 @@ const Profile = () => {
   const storedUser = JSON.parse(localStorage.getItem('user_data')) || { name: 'User', role: 'student', email: 'user@example.com' };
   const [formData, setFormData] = useState({ name: storedUser.name || '', email: storedUser.email || '', phone: storedUser.phone || '+254 700 000 000', bio: storedUser.bio || 'Passionate learner exploring new skills on LearnHub.' });
   const [avatarFile, setAvatarFile] = useState(null);
-  const getAvatarUrl = (path, name) => { if (!path) return `https://ui-avatars.com/api/?name=${name}&background=random`; if (path.startsWith('/uploads/')) return `http://localhost:5000${path}`; return path; };
+  const getAvatarUrl = (path, name) => {
+    if (!path) return `https://ui-avatars.com/api/?name=${name}&background=random`;
+    if (path.startsWith('/uploads/')) return `${(import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').replace(/\/$/, '')}${path}`;
+    return path;
+  };
   const [avatarPreview, setAvatarPreview] = useState(getAvatarUrl(storedUser.avatar, storedUser.name));
   const [passwords, setPasswords] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);

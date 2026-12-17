@@ -13,7 +13,7 @@ const Sidebar = ({ role, user }) => {
 
   const getAvatarUrl = (path, name) => {
     if (!path) return `https://ui-avatars.com/api/?name=${name}&background=random`;
-    if (path.startsWith('/uploads/')) return `http://localhost:5000${path}`;
+    if (path.startsWith('/uploads/')) return `${(import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').replace(/\/$/, '')}${path}`;
     return path;
   };
 
