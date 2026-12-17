@@ -7,6 +7,43 @@ export default function ProtectedRoute({ allowedRoles }) {
   const urlParams = new URLSearchParams(window.location.search);
   const urlToken = urlParams.get('token');
 
+  // If redirected from social auth with ?token=..., fetch the full profile
+  // (including base64 avatar) and refresh localStorage so the avatar persists.
+  useEffect(() => {
+    if (!urlToken) return;
+
+    const refreshUser = async () => {
+      try {
+        const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+        const res = await fetch(`${backend}/api/auth/student/profile`, {
+          headers: { Authorization: `Bearer ${urlToken}` },
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user) {
+          const fresh = {
+            _id: data.user._id || data.user.id,
+            id: data.user._id || data.user.id,
+            email: data.user.email,
+            name: data.user.name,
+            role: data.user.role,
+            phone: data.user.phone || '',
+            bio: data.user.bio || '',
+            avatar: data.user.avatar || ''
+          };
+          localStorage.setItem('user', JSON.stringify(fresh));
+          localStorage.setItem('user_data', JSON.stringify(fresh));
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error("Failed to refresh user profile:", err);
+      }
+    };
+
+    refreshUser();
+  }, [urlToken]);
+
   if (urlToken) {
     // Save tokens immediately
     localStorage.setItem('token', urlToken);

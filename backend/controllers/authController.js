@@ -130,7 +130,16 @@ exports.verifyOTP = async (req, res) => {
         res.status(200).json({
             message: 'Authentication successful',
             token,
-            user: { id: staff._id, email: staff.email, name: staff.name, role: staff.role }
+            user: {
+                id: staff._id,
+                _id: staff._id,
+                email: staff.email,
+                name: staff.name,
+                role: staff.role,
+                phone: staff.phone || '',
+                bio: staff.bio || '',
+                avatar: staff.avatar || ''
+            }
         });
     } catch (error) {
         console.error('Error in verify route:', error);
@@ -251,9 +260,11 @@ exports.updateProfile = async (req, res) => {
         if (req.body.phone) staff.phone = req.body.phone;
         if (req.body.bio) staff.bio = req.body.bio;
         
-        // If an avatar file was uploaded via Multer
+        // If an avatar file was uploaded via Multer memoryStorage,
+        // convert it to a base64 data URL and store it in MongoDB so it persists across restarts.
         if (req.file) {
-            staff.avatar = `/uploads/${req.file.filename}`;
+            const base64 = req.file.buffer.toString('base64');
+            staff.avatar = `data:${req.file.mimetype};base64,${base64}`;
         }
 
         await staff.save();

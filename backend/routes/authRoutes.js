@@ -17,15 +17,12 @@ const {
 const { protect, authorize } = require('../middleware/authMiddleware');
 
 // Multer Storage Config for Profile Avatars
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/'); // Ensure this folder exists in your backend root
-    },
-    filename: function (req, file, cb) {
-        cb(null, `profile-${req.user.id}-${Date.now()}${path.extname(file.originalname)}`);
-    }
+// Use memoryStorage so the image buffer can be converted to base64 and persisted in MongoDB
+const storage = multer.memoryStorage();
+const upload = multer({
+    storage,
+    limits: { fileSize: 2 * 1024 * 1024 } // 2MB max
 });
-const upload = multer({ storage: storage });
 
 // Public Routes
 router.post('/register', registerStaff);
