@@ -29,6 +29,47 @@ const chunkText = (text, maxChunkSize = 1000) => {
   return chunks;
 };
 
+// Background PDF vectorization helper (runs after HTTP response, batched embeddings)
+const processPdfForAI = async (courseId, documentFile, courseTitle) => {
+  try {
+    console.log(`[AI] Processing PDF in background for course: ${courseTitle}`);
+
+    const dataBuffer = await fs.promises.readFile(documentFile);
+    const pdfData = await pdf(dataBuffer);
+    const fullText = pdfData.text || '';
+    const chunks = chunkText(fullText).filter(c => c && c.trim());
+
+    if (chunks.length === 0) {
+      console.log(`[AI] No text chunks found in PDF for course: ${courseTitle}`);
+      return;
+    }
+
+    const BATCH_SIZE = 10;
+
+    for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
+      const batch = chunks.slice(i, i + BATCH_SIZE);
+
+      const embeddingResponse = await openai.embeddings.create({
+        model: "text-embedding-3-small",
+        input: batch,
+      });
+
+      const docs = batch.map((chunk, idx) => ({
+        courseId: courseId.toString(),
+        text: chunk,
+        embedding: embeddingResponse.data[idx].embedding,
+      }));
+
+      await CourseChunk.insertMany(docs);
+      console.log(`[AI] Vectorized batch ${Math.floor(i / BATCH_SIZE) + 1} (${docs.length} chunks) for course: ${courseTitle}`);
+    }
+
+    console.log(`[AI] Successfully vectorized ${chunks.length} chunks for course: ${courseTitle}`);
+  } catch (error) {
+    console.error(`[AI] Background PDF processing failed for course "${courseTitle}":`, error.message || error);
+  }
+};
+
 const createCourse = async (req, res) => {
   try {
     const videoFile = req.files && req.files.video ? req.files.video[0].path : null;
@@ -42,35 +83,17 @@ const createCourse = async (req, res) => {
       instructorId: req.body.instructorId,
       videoUrl: videoFile,
       documentUrl: documentFile,
-      textContent: req.body.textContent || '' // <-- ADDED
+      textContent: req.body.textContent || ''
     });
 
     await newCourse.save();
 
-    if (documentFile) {
-      console.log("Processing PDF for AI...");
-      const dataBuffer = fs.readFileSync(documentFile);
-      const pdfData = await pdf(dataBuffer);
-      const fullText = pdfData.text;
-      const chunks = chunkText(fullText);
-
-      for (const chunk of chunks) {
-        if (!chunk.trim()) continue;
-        const embeddingResponse = await openai.embeddings.create({
-          model: "text-embedding-3-small",
-          input: chunk,
-        });
-        
-        await CourseChunk.create({
-          courseId: newCourse._id.toString(),
-          text: chunk,
-          embedding: embeddingResponse.data[0].embedding
-        });
-      }
-      console.log(`Successfully vectorized ${chunks.length} chunks for course: ${newCourse.title}`);
-    }
-
     res.status(201).json({ message: 'Course created successfully', course: newCourse });
+
+    // Start PDF vectorization in background after responding (prevents Render timeout on large PDFs)
+    if (documentFile) {
+      processPdfForAI(newCourse._id, documentFile, newCourse.title);
+    }
   } catch (error) { 
     console.error("Error creating course:", error);
     res.status(500).json({ message: 'Server error' }); 
@@ -144,9 +167,11 @@ const updateCourse = async (req, res) => {
     }
     if (req.body.removeDocument === 'true' && course.documentUrl) {
       if (fs.existsSync(course.documentUrl)) fs.unlinkSync(course.documentUrl);
-      await CourseChunk.deleteMany({ courseId: course._id.toString() }); // Delete AI chunks
+      await CourseChunk.deleteMany({ courseId: course._id.toString() });
       course.documentUrl = null;
     }
+
+    let newDocumentForAI = null;
 
     // 3. Handle New File Uploads
     if (req.files) {
@@ -159,30 +184,17 @@ const updateCourse = async (req, res) => {
         await CourseChunk.deleteMany({ courseId: course._id.toString() });
         
         course.documentUrl = req.files.document[0].path;
-        
-        // Process new PDF for AI
-        console.log("Processing updated PDF for AI...");
-        const dataBuffer = fs.readFileSync(course.documentUrl);
-        const pdfData = await pdf(dataBuffer);
-        const chunks = chunkText(pdfData.text);
-
-        for (const chunk of chunks) {
-          if (!chunk.trim()) continue;
-          const embeddingResponse = await openai.embeddings.create({
-            model: "text-embedding-3-small",
-            input: chunk,
-          });
-          await CourseChunk.create({
-            courseId: course._id.toString(),
-            text: chunk,
-            embedding: embeddingResponse.data[0].embedding
-          });
-        }
+        newDocumentForAI = course.documentUrl;
       }
     }
 
     await course.save();
     res.status(200).json({ message: 'Course updated successfully', course });
+
+    // Process new PDF in background after responding
+    if (newDocumentForAI) {
+      processPdfForAI(course._id, newDocumentForAI, course.title);
+    }
   } catch (error) {
     console.error("Error updating course:", error);
     res.status(500).json({ message: 'Server error' });
