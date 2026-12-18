@@ -183,7 +183,7 @@ const AdminDashboard = () => {
                 )}
               </button>
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50">
+                <div className="fixed left-4 right-4 top-auto mt-2 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-h-[70vh] sm:max-h-96 overflow-y-auto bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-[100]">
                   <div className="p-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-800 dark:text-white">Notifications</span>
                     {unreadCount > 0 && (
@@ -195,8 +195,8 @@ const AdminDashboard = () => {
                   ) : (
                     notifications.map(n => (
                       <div key={n._id} onClick={() => handleNotificationClick(n)} className={`p-3 border-b border-slate-50 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 ${!n.read ? 'bg-cyan-50/50 dark:bg-cyan-900/20' : ''}`}>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white">{n.title}</p>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{n.message}</p>
+                        <p className="text-sm font-semibold text-slate-800 dark:text-white break-words">{n.title}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 break-words">{n.message}</p>
                         <p className="text-[10px] text-slate-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
                       </div>
                     ))
