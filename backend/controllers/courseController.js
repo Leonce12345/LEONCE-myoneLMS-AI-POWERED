@@ -1,5 +1,6 @@
 const Course = require('../models/Course');
 const CourseChunk = require('../models/CourseChunk');
+const AcademicRecord = require('../models/AcademicRecord');
 const fs = require('fs');
 const pdf = require('pdf-parse');
 const { OpenAI } = require('openai');
@@ -90,7 +91,6 @@ const createCourse = async (req, res) => {
 
     res.status(201).json({ message: 'Course created successfully', course: newCourse });
 
-    // Start PDF vectorization in background after responding (prevents Render timeout on large PDFs)
     if (documentFile) {
       processPdfForAI(newCourse._id, documentFile, newCourse.title);
     }
@@ -153,14 +153,12 @@ const updateCourse = async (req, res) => {
     const course = await Course.findById(req.params.courseId);
     if (!course) return res.status(404).json({ message: 'Course not found' });
 
-    // 1. Update Text Fields
     if (req.body.title) course.title = req.body.title;
     if (req.body.description) course.description = req.body.description;
     if (req.body.category) course.category = req.body.category;
     if (req.body.price) course.price = req.body.price;
     if (req.body.textContent !== undefined) course.textContent = req.body.textContent;
 
-    // 2. Handle Explicit File Deletions
     if (req.body.removeVideo === 'true' && course.videoUrl) {
       if (fs.existsSync(course.videoUrl)) fs.unlinkSync(course.videoUrl);
       course.videoUrl = null;
@@ -173,7 +171,6 @@ const updateCourse = async (req, res) => {
 
     let newDocumentForAI = null;
 
-    // 3. Handle New File Uploads
     if (req.files) {
       if (req.files.video) {
         if (course.videoUrl && fs.existsSync(course.videoUrl)) fs.unlinkSync(course.videoUrl);
@@ -191,7 +188,6 @@ const updateCourse = async (req, res) => {
     await course.save();
     res.status(200).json({ message: 'Course updated successfully', course });
 
-    // Process new PDF in background after responding
     if (newDocumentForAI) {
       processPdfForAI(course._id, newDocumentForAI, course.title);
     }
@@ -201,4 +197,51 @@ const updateCourse = async (req, res) => {
   }
 };
 
-module.exports = { createCourse, getInstructorCourses, getAllCourses, enrollInCourse, getCourseById, getInstructorCourseDetail, updateCourse };
+// ===== NEW: Delete Course (Instructor/Admin only) =====
+const deleteCourse = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.courseId);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    const userId = req.user._id ? req.user._id.toString() : req.user.id;
+    const isOwner = course.instructorId && course.instructorId.toString() === userId;
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'Not authorized to delete this course' });
+    }
+
+    // Delete uploaded course files from disk (if present)
+    if (course.videoUrl && fs.existsSync(course.videoUrl)) {
+      try { fs.unlinkSync(course.videoUrl); } catch (e) { console.warn('Could not delete video file:', e.message); }
+    }
+    if (course.documentUrl && fs.existsSync(course.documentUrl)) {
+      try { fs.unlinkSync(course.documentUrl); } catch (e) { console.warn('Could not delete document file:', e.message); }
+    }
+
+    // Delete AI vector chunks for this course
+    await CourseChunk.deleteMany({ courseId: course._id.toString() });
+
+    // Delete academic records tied to this course (attendance, assignments, results)
+    await AcademicRecord.deleteMany({ courseId: course._id });
+
+    // Delete the course itself
+    await Course.findByIdAndDelete(req.params.courseId);
+
+    res.status(200).json({ message: 'Course deleted successfully' });
+  } catch (error) {
+    console.error("Error deleting course:", error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = {
+  createCourse,
+  getInstructorCourses,
+  getAllCourses,
+  enrollInCourse,
+  getCourseById,
+  getInstructorCourseDetail,
+  updateCourse,
+  deleteCourse
+};

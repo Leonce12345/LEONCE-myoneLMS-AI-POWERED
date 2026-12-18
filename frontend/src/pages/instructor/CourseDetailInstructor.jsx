@@ -13,6 +13,7 @@ const CourseDetailInstructor = () => {
   const [course, setCourse] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // EDIT MODAL STATES
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editData, setEditData] = useState({ title: '', description: '', category: '', price: '', textContent: '' });
   const [editVideo, setEditVideo] = useState(null);
@@ -20,6 +21,9 @@ const CourseDetailInstructor = () => {
   const [removeVideo, setRemoveVideo] = useState(false);
   const [removePdf, setRemovePdf] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // DELETE STATE
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchCourseDetail = async () => {
     try {
@@ -78,6 +82,25 @@ const CourseDetailInstructor = () => {
     }
   };
 
+  const handleDeleteCourse = async () => {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${course.title}"?\n\nThis will remove the course, its uploaded files, AI knowledge chunks, and related academic records. Students will no longer see it. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    try {
+      await api.delete(`/courses/${id}`);
+      alert('Course deleted successfully.');
+      navigate('/instructor/courses');
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.message || 'Failed to delete course');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-slate-50"><Loader2 className="w-10 h-10 animate-spin text-cyan-500" /></div>;
   if (!course) return <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 text-center"><h2 className="text-2xl font-bold mb-2">Course not found</h2><button onClick={() => navigate('/instructor/courses')} className="text-cyan-500 hover:underline">Go back</button></div>;
 
@@ -88,7 +111,7 @@ const CourseDetailInstructor = () => {
       <Sidebar role="instructor" user={user} />
       
       <div className="flex-1 w-full min-w-0 overflow-y-auto h-screen p-0 md:p-6 relative z-10">
-        <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-4 min-w-0">
             <button onClick={() => navigate('/instructor/courses')} className="bg-white/80 p-2 rounded-full hover:bg-white transition shadow-sm shrink-0">
               <ArrowLeft className="w-5 h-5 text-slate-700" />
@@ -98,9 +121,19 @@ const CourseDetailInstructor = () => {
               <p className="text-sm text-slate-500">Course Management</p>
             </div>
           </div>
-          <button onClick={openEditModal} className="bg-cyan-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:bg-cyan-600 transition flex items-center gap-2 shrink-0">
-            <Edit className="w-4 h-4" /> Edit Course
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={handleDeleteCourse}
+              disabled={isDeleting}
+              className="bg-red-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:bg-red-600 transition flex items-center gap-2 disabled:opacity-70"
+            >
+              {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+              {isDeleting ? 'Deleting...' : 'Delete Course'}
+            </button>
+            <button onClick={openEditModal} className="bg-cyan-500 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-md hover:bg-cyan-600 transition flex items-center gap-2">
+              <Edit className="w-4 h-4" /> Edit Course
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -178,6 +211,7 @@ const CourseDetailInstructor = () => {
         </div>
       </div>
 
+      {/* EDIT COURSE MODAL */}
       {isEditModalOpen && createPortal(
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[99999] p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-2xl relative my-8">
